@@ -28,6 +28,7 @@ import javafx.scene.shape.Rectangle;
 import mara.mybox.db.DerbyBase;
 import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.LocateTools;
+import mara.mybox.fxml.SoundTools;
 import mara.mybox.fxml.WindowTools;
 import mara.mybox.fxml.style.NodeStyleTools;
 import mara.mybox.value.AppVariables;
@@ -477,6 +478,17 @@ public class GameTetrisController extends BaseGameController {
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
+    }
+
+    @Override
+    public void stopGame() {
+        super.stopGame();
+        Platform.runLater(() -> {
+            popText(Color.ORANGE, message("GameOver"));
+            if (!muteRadio.isSelected()) {
+                SoundTools.miao6();
+            }
+        });
     }
 
     @Override

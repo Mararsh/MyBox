@@ -14,6 +14,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.paint.Color;
 import mara.mybox.dev.MyBoxLog;
+import mara.mybox.fxml.SoundTools;
 import static mara.mybox.value.Languages.message;
 import mara.mybox.value.UserConfig;
 
@@ -47,18 +48,6 @@ public class GameSnakeController extends BaseGameController {
     }
 
     @Override
-    public void initValues() {
-        try {
-            super.initValues();
-            gameOver = true;
-            paused = false;
-            random = new Random();
-        } catch (Exception e) {
-            MyBoxLog.debug(e);
-        }
-    }
-
-    @Override
     public void initControls() {
         try {
             super.initControls();
@@ -66,6 +55,8 @@ public class GameSnakeController extends BaseGameController {
             initSound();
             initSpeed();
             initColors();
+
+            random = new Random();
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
@@ -244,6 +235,17 @@ public class GameSnakeController extends BaseGameController {
     }
 
     @Override
+    public void stopGame() {
+        super.stopGame();
+        Platform.runLater(() -> {
+            popText(Color.ORANGE, message("GameOver"));
+            if (!muteRadio.isSelected()) {
+                SoundTools.miao6();
+            }
+        });
+    }
+
+    @Override
     protected void restartTimer() {
         if (timer != null) {
             timer.cancel();
@@ -301,7 +303,7 @@ public class GameSnakeController extends BaseGameController {
         if (newX == food[0] && newY == food[1]) {
             score += 10;
             spawnFood();
-            playSound(false);
+            playSound();
         } else {
             snake.removeLast();
         }

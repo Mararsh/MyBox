@@ -514,8 +514,14 @@ public abstract class BaseController_Interface extends BaseController_Files {
                 @Override
                 public void run() {
                     Platform.runLater(() -> {
-                        getMyWindow().requestFocus();
-                        getMyStage().setIconified(false);
+                        if (getMyWindow() == null) {
+                            return;
+                        }
+                        myWindow.requestFocus();
+                        if (getMyStage() == null) {
+                            return;
+                        }
+                        myStage.setIconified(false);
                         myStage.toFront();
                     });
                     Platform.requestNextPulse();

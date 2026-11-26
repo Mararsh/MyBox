@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+Author:     Mara
+License:    Apache License Version 2.0
+            http://www.apache.org/licenses/LICENSE-2.0
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="topScrollPane" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true" prefHeight="700.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mara.mybox.controller.GameHuaRongDaoController">
+   <content>
+<BorderPane fx:id="thisPane" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308">
+    <top>
+        <fx:include fx:id="mainMenu" source="MainMenu.fxml" />
+    </top>
+    <center>
+        <VBox fx:id="contentBox" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" BorderPane.alignment="CENTER">
+            <children>
+                  <SplitPane fx:id="splitPane" dividerPositions="0.8" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
+                     <items>
+                            <ScrollPane fx:id="scrollPane" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true" prefViewportHeight="504.0" prefViewportWidth="538.0">
+                           <content>
+                              <VBox spacing="5.0">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="5.0">
+                                       <children>
+                                          <Button fx:id="catButton" layoutX="744.0" layoutY="10.0" mnemonicParsing="false" onAction="#autoAction">
+                                             <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../buttons/Red/iconCat.png" />
+                                                   </image>
+                                                </ImageView>
+                                             </graphic>
+                                          </Button>
+                                          <Button fx:id="helpButton" layoutX="744.0" layoutY="10.0" mnemonicParsing="false" onAction="#helpAction">
+                                             <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../buttons/iconClaw.png" />
+                                                   </image>
+                                                </ImageView>
+                                             </graphic>
+                                          </Button>
+                                                <ImageView fx:id="tipsView" fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                                    <image>
+                                                        <Image url="@../buttons/Red/iconTips.png" />
+                                                    </image>
+                                                </ImageView>
+                                          <Label fx:id="minesLabel" HBox.hgrow="NEVER">
+                                             <HBox.margin>
+                                                <Insets left="5.0" />
+                                             </HBox.margin>
+                                          </Label>
+                                          <HBox alignment="CENTER" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+                                             <children>
+                                                <Label fx:id="stepLabel" alignment="CENTER" HBox.hgrow="NEVER">
+                                                   <HBox.margin>
+                                                      <Insets left="20.0" />
+                                                   </HBox.margin>
+                                                </Label>
+                                             </children>
+                                          </HBox>
+                                          <Button fx:id="recoverButton" mnemonicParsing="false" onAction="#recoverAction">
+                                             <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../buttons/Red/iconRecover.png" />
+                                                   </image>
+                                                </ImageView>
+                                             </graphic>
+                                          </Button>
+                                          <Button fx:id="playButton" mnemonicParsing="false" onAction="#playAction">
+                                             <graphic>
+                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                                   <image>
+                                                      <Image url="@../buttons/Red/iconStart.png" />
+                                                   </image>
+                                                </ImageView>
+                                             </graphic>
+                                          </Button>
+                                          <ImageView fx:id="rightPaneControl" fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../buttons/Red/iconDoubleRight.png" />
+                                             </image>
+                                          </ImageView>
+                                       </children>
+                                    </HBox>
+                                    <SplitPane dividerPositions="0.6" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
+                                      <items>
+                                          <ScrollPane fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true">
+                                             <content>
+                                                      <VBox fx:id="gameBox" alignment="CENTER" focusTraversable="true" spacing="5.0">
+                                                   <padding>
+                                                      <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                                   </padding>
+                                                   <children>
+                                                      <StackPane fx:id="stackPane">
+                                                         <VBox.margin>
+                                                            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                                         </VBox.margin>
+                                                         <children>
+                                                            <Pane fx:id="boardPane">
+                                                               <padding>
+                                                                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                                               </padding>
+                                                            </Pane>
+                                                         </children>
+                                                      </StackPane>
+                                                   </children>
+                                                </VBox>
+                                             </content>
+                                          </ScrollPane>
+                                          <ScrollPane fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true">
+                                             <content>
+                                                <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="2.0">
+                                                   <children>
+                                                      <TableView fx:id="recordsTable" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
+                                                        <columns>
+                                                          <TableColumn fx:id="stepColumn" editable="false" prefWidth="40.0" sortable="false" text="%Step" />
+                                                          <TableColumn fx:id="handColumn" editable="false" prefWidth="40.0" sortable="false" text="%Hand" />
+                                                            <TableColumn fx:id="nameColumn" editable="false" prefWidth="60.0" sortable="false" text="%Name" />
+                                                            <TableColumn fx:id="directionColumn" editable="false" prefWidth="53.77777016162872" sortable="false" text="%Direction" />
+                                                            <TableColumn fx:id="fromColumn" editable="false" prefWidth="50.0" sortable="false" text="%From" />
+                                                            <TableColumn fx:id="toColumn" editable="false" prefWidth="50.0" sortable="false" text="%To" />
+                                                        </columns>
+                                                      </TableView>
+                                                      <Label text="%DoubleClickRecordToBack" />
+                                                   </children>
+                                                </VBox>
+                                             </content>
+                                          </ScrollPane>
+                                      </items>
+                                    </SplitPane>
+                                 </children>
+                              </VBox>
+                           </content>
+                            </ScrollPane>
+                        <ScrollPane fx:id="rightPane" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true" prefViewportHeight="504.0" prefViewportWidth="538.0">
+                           <content>
+                              <VBox alignment="TOP_CENTER" spacing="2.0">
+                                 <children>
+                                    <TitledPane animated="false" text="%Options">
+                                      <content>
+                                          <VBox spacing="5.0">
+                                             <children>
+                                                <FlowPane hgap="2.0" vgap="2.0">
+                                                   <children>
+                                                      <Label text="%Layout" />
+                                                      <ComboBox fx:id="layoutSelector" editable="true" prefWidth="150.0" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" vgap="2.0">
+                                                   <children>
+                                                      <Label text="%BlockSize" />
+                                                      <Label text="(32~240)" />
+                                                      <ComboBox fx:id="sizeSelector" editable="true" prefWidth="100.0" />
+                                                   </children>
+                                                </FlowPane>
+                                             </children>
+                                          </VBox>
+                                      </content>
+                                    </TitledPane>
+                                    <TitledPane animated="false" text="%Color">
+                                      <content>
+                                          <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0">
+                                             <children>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%Background" wrapText="true" />
+                                                      <fx:include fx:id="bgColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%Grid" wrapText="true" />
+                                                      <fx:include fx:id="gridColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%CaoCao" wrapText="true" />
+                                                      <fx:include fx:id="caoCaoColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%GuanYu" wrapText="true" />
+                                                      <fx:include fx:id="guanYuColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%ZhangFei" wrapText="true" />
+                                                      <fx:include fx:id="zhangFeiColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%ZhaoYun" wrapText="true" />
+                                                      <fx:include fx:id="zhaoYunColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%MaChao" wrapText="true" />
+                                                      <fx:include fx:id="maChaoColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%HuangZhong" wrapText="true" />
+                                                      <fx:include fx:id="huangZhongColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
+                                                   <children>
+                                                      <Label minHeight="-Infinity" text="%Soldier" wrapText="true" />
+                                                      <fx:include fx:id="soldierColor" source="ControlColorSet.fxml" />
+                                                   </children>
+                                                </FlowPane>
+                                             </children>
+                                          </VBox>
+                                      </content>
+                                    </TitledPane>
+                                    <TitledPane animated="false" text="%Sound">
+                                      <content>
+                                          <VBox spacing="5.0">
+                                             <children>
+                                                <RadioButton fx:id="guaiRadio" mnemonicParsing="false" selected="true" text="%GuaiPraise" wrapText="true">
+                                                   <toggleGroup>
+                                                      <ToggleGroup fx:id="soundGroup" />
+                                                   </toggleGroup>
+                                                </RadioButton>
+                                                <RadioButton fx:id="benRadio" mnemonicParsing="false" text="%BenPraise" toggleGroup="$soundGroup" wrapText="true" />
+                                                <RadioButton fx:id="muteRadio" mnemonicParsing="false" text="%Mute" toggleGroup="$soundGroup" wrapText="true" />
+                                                <RadioButton fx:id="customizedSoundRadio" mnemonicParsing="false" text="%Customized" wrapText="true">
+                                                   <toggleGroup>
+                                                      <ToggleGroup fx:id="soundGroup1" />
+                                                   </toggleGroup>
+                                                </RadioButton>
+                                                <HBox fx:id="selectSoundBox" alignment="CENTER_LEFT" spacing="5.0">
+                                                   <children>
+                                                      <Label fx:id="soundFileLabel" />
+                                                      <Button fx:id="selectFileSoundButton" mnemonicParsing="false" onAction="#pickSoundFile" onMouseEntered="#popSoundFile">
+                                                         <graphic>
+                                                            <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                                               <image>
+                                                                  <Image url="@../buttons/Red/iconSelectFile.png" />
+                                                               </image>
+                                                            </ImageView>
+                                                         </graphic>
+                                                      </Button>
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </VBox>
+                                      </content>
+                                    </TitledPane>
+                                 </children>
+                                 <padding>
+                                    <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
+                                 </padding>
+                              </VBox>
+                           </content>
+                        </ScrollPane>
+                     </items>
+                  </SplitPane>
+            </children>
+            <BorderPane.margin>
+                <Insets />
+            </BorderPane.margin>
+            <padding>
+                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+            </padding>
+        </VBox>
+    </center>
+    <padding>
+        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+    </padding>
+</BorderPane>
+   </content>
+</ScrollPane>

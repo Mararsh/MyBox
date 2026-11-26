@@ -77,6 +77,18 @@ public class BaseGameController extends BaseWebViewController {
         }
     }
 
+    @Override
+    public void initValues() {
+        try {
+            super.initValues();
+            gameOver = true;
+            paused = false;
+
+        } catch (Exception e) {
+            MyBoxLog.debug(e);
+        }
+    }
+
     protected void initShow() {
         try {
             if (scoreCheck != null) {
@@ -106,7 +118,11 @@ public class BaseGameController extends BaseWebViewController {
                     benRadio.setSelected(true);
                     break;
                 case "GuaiBen":
-                    guaiBenRadio.setSelected(true);
+                    if (guaiBenRadio != null) {
+                        guaiBenRadio.setSelected(true);
+                    } else {
+                        guaiRadio.setSelected(true);
+                    }
                     break;
                 case "Mute":
                     muteRadio.setSelected(true);
@@ -147,15 +163,17 @@ public class BaseGameController extends BaseWebViewController {
                     }
                 }
             });
-            guaiBenRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (!isSettingValues && newVal) {
-                        UserConfig.setString(baseName + "Sound", "GuaiBen");
+            if (guaiBenRadio != null) {
+                guaiBenRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                    @Override
+                    public void changed(ObservableValue ov, Boolean oldVal,
+                            Boolean newVal) {
+                        if (!isSettingValues && newVal) {
+                            UserConfig.setString(baseName + "Sound", "GuaiBen");
+                        }
                     }
-                }
-            });
+                });
+            }
             muteRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue ov, Boolean oldVal,
@@ -246,8 +264,7 @@ public class BaseGameController extends BaseWebViewController {
         }
         paused = true;
         Platform.runLater(() -> {
-            gameContext.setFill(Color.ORANGE);
-            gameContext.fillText(message("Paused"), gameBox.getWidth() / 2.0 - 70, gameBox.getHeight() / 2.0);
+            popText(Color.ORANGE, message("Paused"));
         });
     }
 
@@ -270,12 +287,17 @@ public class BaseGameController extends BaseWebViewController {
         }
         gameOver = true;
         paused = false;
+    }
+
+    protected void popText(Color color, String info) {
         Platform.runLater(() -> {
-            gameContext.setFill(Color.ORANGE);
-            gameContext.fillText(message("GameOver"), gameBox.getWidth() / 2.0 - 70, gameBox.getHeight() / 2.0);
-            if (!muteRadio.isSelected()) {
-                SoundTools.miao6();
+            if (gameContext != null) {
+                gameContext.setFill(color);
+                gameContext.fillText(info, gameBox.getWidth() / 2.0 - 70, gameBox.getHeight() / 2.0);
+            } else {
+                popInformation(info);
             }
+
         });
     }
 
@@ -283,8 +305,15 @@ public class BaseGameController extends BaseWebViewController {
 
     }
 
+    @FXML
     @Override
     public void createAction() {
+        startGame();
+    }
+
+    @FXML
+    @Override
+    public void recoverAction() {
         startGame();
     }
 
@@ -297,6 +326,10 @@ public class BaseGameController extends BaseWebViewController {
         return true;
     }
 
+    public void playSound() {
+        playSound(false);
+    }
+
     public void playSound(boolean good) {
         if (guaiRadio == null) {
             return;
@@ -305,7 +338,7 @@ public class BaseGameController extends BaseWebViewController {
             SoundTools.GuaiAO();
         } else if (benRadio.isSelected()) {
             SoundTools.BenWu();
-        } else if (guaiBenRadio.isSelected()) {
+        } else if (guaiBenRadio != null && guaiBenRadio.isSelected()) {
             if (good) {
                 SoundTools.GuaiAO();
             } else {

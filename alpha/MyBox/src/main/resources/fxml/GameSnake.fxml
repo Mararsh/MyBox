@@ -82,7 +82,7 @@ License:    Apache License Version 2.0
                                              <children>
                                                 <FlowPane hgap="2.0" vgap="2.0">
                                                    <children>
-                                                      <Label text="%Speed" />
+                                                      <Label text="%Interval" />
                                                       <Label text="(&gt;=10ms)" />
                                                       <ComboBox fx:id="intervalSelector" editable="true" prefWidth="100.0" />
                                                    </children>
@@ -164,7 +164,6 @@ License:    Apache License Version 2.0
                                                    </toggleGroup>
                                                 </RadioButton>
                                                 <RadioButton fx:id="benRadio" mnemonicParsing="false" text="%BenPraise" toggleGroup="$soundGroup" wrapText="true" />
-                                                <RadioButton fx:id="guaiBenRadio" maxWidth="1.7976931348623157E308" minHeight="-Infinity" mnemonicParsing="false" text="%GuaiBenPraise" toggleGroup="$soundGroup" wrapText="true" />
                                                 <RadioButton fx:id="muteRadio" mnemonicParsing="false" text="%Mute" toggleGroup="$soundGroup" wrapText="true" />
                                                 <RadioButton fx:id="customizedSoundRadio" mnemonicParsing="false" text="%Customized" wrapText="true">
                                                    <toggleGroup>
