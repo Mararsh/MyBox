@@ -43,20 +43,11 @@ License:    Apache License Version 2.0
                                  <children>
                                     <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="5.0">
                                        <children>
-                                          <Button fx:id="catButton" layoutX="744.0" layoutY="10.0" mnemonicParsing="false" onAction="#autoAction">
+                                          <Button fx:id="operationButton" layoutX="744.0" layoutY="10.0" mnemonicParsing="false" onAction="#showSolveMenu" onMouseEntered="#showSolveMenu">
                                              <graphic>
                                                 <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                                                    <image>
-                                                      <Image url="@../buttons/Red/iconCat.png" />
-                                                   </image>
-                                                </ImageView>
-                                             </graphic>
-                                          </Button>
-                                          <Button fx:id="helpButton" layoutX="744.0" layoutY="10.0" mnemonicParsing="false" onAction="#helpAction">
-                                             <graphic>
-                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@../buttons/iconClaw.png" />
+                                                      <Image url="@../buttons/Red/iconOperation.png" />
                                                    </image>
                                                 </ImageView>
                                              </graphic>
@@ -85,15 +76,6 @@ License:    Apache License Version 2.0
                                                 <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
                                                    <image>
                                                       <Image url="@../buttons/Red/iconRecover.png" />
-                                                   </image>
-                                                </ImageView>
-                                             </graphic>
-                                          </Button>
-                                          <Button fx:id="playButton" mnemonicParsing="false" onAction="#playAction">
-                                             <graphic>
-                                                <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
-                                                   <image>
-                                                      <Image url="@../buttons/Red/iconStart.png" />
                                                    </image>
                                                 </ImageView>
                                              </graphic>
@@ -184,18 +166,6 @@ License:    Apache License Version 2.0
                                       <content>
                                           <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0">
                                              <children>
-                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
-                                                   <children>
-                                                      <Label minHeight="-Infinity" text="%Background" wrapText="true" />
-                                                      <fx:include fx:id="bgColor" source="ControlColorSet.fxml" />
-                                                   </children>
-                                                </FlowPane>
-                                                <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
-                                                   <children>
-                                                      <Label minHeight="-Infinity" text="%Grid" wrapText="true" />
-                                                      <fx:include fx:id="gridColor" source="ControlColorSet.fxml" />
-                                                   </children>
-                                                </FlowPane>
                                                 <FlowPane hgap="2.0" prefWrapLength="80.0" vgap="2.0">
                                                    <children>
                                                       <Label minHeight="-Infinity" text="%CaoCao" wrapText="true" />

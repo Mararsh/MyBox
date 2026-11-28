@@ -91,16 +91,21 @@ License:    Apache License Version 2.0
                   </ScrollPane>
                   <ScrollPane fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true">
                      <content>
-                        <TableView fx:id="recordsTable" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true">
-                           <columns>
-                              <TableColumn fx:id="stepColumn" editable="false" prefWidth="40.0" sortable="false" text="%Step" />
-                              <TableColumn fx:id="handColumn" editable="false" prefWidth="40.0" sortable="false" text="%Hand" />
-                              <TableColumn fx:id="nameColumn" editable="false" prefWidth="60.0" sortable="false" text="%Name" />
-                              <TableColumn fx:id="directionColumn" editable="false" prefWidth="53.77777016162872" sortable="false" text="%Direction" />
-                              <TableColumn fx:id="fromColumn" editable="false" prefWidth="50.0" sortable="false" text="%From" />
-                              <TableColumn fx:id="toColumn" editable="false" prefWidth="50.0" sortable="false" text="%To" />
-                           </columns>
-                        </TableView>
+                        <VBox>
+                           <children>
+                              <TableView fx:id="recordsTable" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
+                                 <columns>
+                                    <TableColumn fx:id="stepColumn" editable="false" prefWidth="40.0" sortable="false" text="%Step" />
+                                    <TableColumn fx:id="handColumn" editable="false" prefWidth="40.0" sortable="false" text="%Hand" />
+                                    <TableColumn fx:id="nameColumn" editable="false" prefWidth="60.0" sortable="false" text="%Name" />
+                                    <TableColumn fx:id="directionColumn" editable="false" prefWidth="53.77777016162872" sortable="false" text="%Direction" />
+                                    <TableColumn fx:id="fromColumn" editable="false" prefWidth="50.0" sortable="false" text="%From" />
+                                    <TableColumn fx:id="toColumn" editable="false" prefWidth="50.0" sortable="false" text="%To" />
+                                 </columns>
+                              </TableView>
+                              <Label text="%DoubleClickToStep" />
+                           </children>
+                        </VBox>
                      </content>
                   </ScrollPane>
               </items>

@@ -89,7 +89,8 @@ public class GameHuaRongDaoPiece {
     }
 
     public GameHuaRongDaoPiece copy(boolean init) {
-        GameHuaRongDaoPiece np = new GameHuaRongDaoPiece(id, name, width, height, color);
+        GameHuaRongDaoPiece np = new GameHuaRongDaoPiece(id, name, width, height, defaultColor)
+                .setColor(color).setInitRow(initRow).setInitCol(initCol);
         if (init) {
             np.setCurrentCol(initCol);
             np.setCurrentRow(initRow);
@@ -97,7 +98,17 @@ public class GameHuaRongDaoPiece {
             np.setCurrentCol(currentCol);
             np.setCurrentRow(currentRow);
         }
-        np.setCellSize(cellSize);
+        return np;
+    }
+
+    public GameHuaRongDaoPiece currentStatus() {
+        GameHuaRongDaoPiece np = copy(false);
+        if (currentCol >= 0) {
+            np.setInitCol(currentCol);
+        }
+        if (currentRow >= 0) {
+            np.setInitRow(currentRow);
+        }
         return np;
     }
 
@@ -244,7 +255,6 @@ public class GameHuaRongDaoPiece {
 
     public GameHuaRongDaoPiece setInitRow(int initRow) {
         this.initRow = initRow;
-        this.currentRow = initRow;
         return this;
     }
 
@@ -254,7 +264,6 @@ public class GameHuaRongDaoPiece {
 
     public GameHuaRongDaoPiece setInitCol(int initCol) {
         this.initCol = initCol;
-        this.currentCol = initCol;
         return this;
     }
 

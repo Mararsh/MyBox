@@ -1,20 +1,27 @@
 package mara.mybox.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import javafx.animation.TranslateTransition;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.util.Callback;
 import javafx.util.Duration;
 import mara.mybox.data.GameHuaRongDaoLayout;
 import static mara.mybox.data.GameHuaRongDaoLayout.COL;
@@ -24,6 +31,7 @@ import static mara.mybox.data.GameHuaRongDaoPiece.BOARD_INSET;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.PopTools;
+import mara.mybox.fxml.image.FxColorTools;
 import static mara.mybox.value.Languages.message;
 import mara.mybox.value.UserConfig;
 
@@ -139,6 +147,30 @@ public class GameHuaRongDaoController extends BaseGameController {
             directionColumn.setCellValueFactory(new PropertyValueFactory<>("direction"));
             fromColumn.setCellValueFactory(new PropertyValueFactory<>("from"));
             toColumn.setCellValueFactory(new PropertyValueFactory<>("to"));
+
+            nameColumn.setCellFactory(new Callback<TableColumn<GameHuaRongDaoStep, String>, TableCell<GameHuaRongDaoStep, String>>() {
+                @Override
+                public TableCell<GameHuaRongDaoStep, String> call(TableColumn<GameHuaRongDaoStep, String> param) {
+                    TableCell<GameHuaRongDaoStep, String> cell = new TableCell<GameHuaRongDaoStep, String>() {
+                        @Override
+                        public void updateItem(String item, boolean empty) {
+                            super.updateItem(item, empty);
+                            setGraphic(null);
+                            setStyle(null);
+                            setText(item);
+                            if (empty || item == null) {
+                                return;
+                            }
+                            try {
+                                Color color = pieces[stepRecords.get(getIndex()).getPieceId()].getColor();
+                                setStyle("-fx-text-fill: " + FxColorTools.color2rgb(color) + ";  -fx-font-weight: bolder;");
+                            } catch (Exception e) {
+                            }
+                        }
+                    };
+                    return cell;
+                }
+            });
 
             stepRecords = FXCollections.observableArrayList();
             recordsTable.setItems(stepRecords);
@@ -494,35 +526,46 @@ public class GameHuaRongDaoController extends BaseGameController {
     @FXML
     @Override
     public void recoverAction() {
+        if (!PopTools.askSure(getTitle(), message("SureReset"))) {
+            return;
+        }
         resetGame();
     }
 
     @FXML
-    @Override
-    public void playAction() {
-        if (layout == null || stepRecords.isEmpty()) {
-            popError(message("NoData"));
-            return;
-        }
-        GameHuaRongDaoPlayController.play(this);
-    }
+    public void showSolveMenu(Event fevent) {
+        try {
+            if (layout == null) {
+                return;
+            }
+            List<MenuItem> items = new ArrayList<>();
 
-    @FXML
-    public void autoAction() {
-        if (layout == null) {
-            popError(message("NoData"));
-            return;
-        }
-        GameHuaRongDaoPlayController.standard(this);
-    }
+            MenuItem menu;
 
-    @FXML
-    public void helpAction() {
-        if (layout == null) {
-            popError(message("NoData"));
-            return;
+            if (!stepRecords.isEmpty()) {
+                menu = new MenuItem(message("PlayCurrentStepRecords"));
+                menu.setOnAction((ActionEvent menuItemEvent) -> {
+                    GameHuaRongDaoPlayController.play(this);
+                });
+                items.add(menu);
+            }
+
+            menu = new MenuItem(message("FindSolutionForCurrentStep"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                GameHuaRongDaoPlayController.solve(this, true);
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("FindSolutionForLayout"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                GameHuaRongDaoPlayController.solve(this, false);
+            });
+            items.add(menu);
+
+            popEventMenu(fevent, items);
+        } catch (Exception e) {
+            MyBoxLog.error(e);
         }
-        GameHuaRongDaoPlayController.help(this);
     }
 
     @Override
@@ -569,6 +612,7 @@ public class GameHuaRongDaoController extends BaseGameController {
             handCount++;
         }
         stepRecords.add(p.stepRecord(stepCount, handCount, newRow, newCol));
+        recordsTable.scrollTo(Math.clamp(stepCount - 5, 0, stepCount - 1));
         lastName = name;
     }
 

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import mara.mybox.dev.MyBoxLog;
+import mara.mybox.fxml.FxTask;
 import mara.mybox.value.Languages;
 
 /**
@@ -23,7 +24,6 @@ public class GameHuaRongDaoLayout {
 
     private String title;
     private GameHuaRongDaoPiece[] pieces;
-    private List<GameHuaRongDaoStep> solution;
 
     public GameHuaRongDaoLayout() {
     }
@@ -84,89 +84,18 @@ public class GameHuaRongDaoLayout {
         return layout;
     }
 
-    /**
-     * BFS求解，返回从当前盘面到胜利的步骤序列；无解返回null
-     */
-    public List<GameHuaRongDaoStep> bfsSolve() {
-        // 队列元素：(layout副本，已经走过的step列表)
-        Queue<Pair<GameHuaRongDaoLayout, List<GameHuaRongDaoStep>>> queue = new LinkedList<>();
-        Set<GameHuaRongDaoBoardState> visited = new HashSet<>();
-
-        GameHuaRongDaoLayout startLayout = this.copy(false);
-        GameHuaRongDaoBoardState startState = new GameHuaRongDaoBoardState(startLayout.getPieces());
-        queue.offer(new Pair<>(startLayout, new ArrayList<>()));
-        visited.add(startState);
-
-        while (!queue.isEmpty()) {
-            Pair<GameHuaRongDaoLayout, List<GameHuaRongDaoStep>> curPair = queue.poll();
-            GameHuaRongDaoLayout curLayout = curPair.getKey();
-            List<GameHuaRongDaoStep> curSteps = curPair.getValue();
-
-            // 判断胜利
-            if (curLayout.isWin()) {
-                return curSteps;
+    public GameHuaRongDaoLayout currentStatus() {
+        GameHuaRongDaoLayout layout = new GameHuaRongDaoLayout().setTitle(title);
+        if (pieces != null) {
+            GameHuaRongDaoPiece[] npieces = new GameHuaRongDaoPiece[pieces.length];
+            for (int i = 0; i < pieces.length; i++) {
+                npieces[i] = pieces[i].currentStatus();
             }
-
-            GameHuaRongDaoPiece[] curPieces = curLayout.getPieces();
-            // 遍历每一块棋子，4个方向尝试移动
-            int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-            for (GameHuaRongDaoPiece piece : curPieces) {
-                for (int[] dir : dirs) {
-                    int dr = dir[0];
-                    int dc = dir[1];
-                    int r = piece.getCurrentRow();
-                    int c = piece.getCurrentCol();
-
-                    // 模拟 trySelectedMove：向该方向滑到最远合法位置
-                    int nr = r;
-                    int nc = c;
-                    while (canMove(curPieces, piece, nr + dr, nc + dc)) {
-                        nr += dr;
-                        nc += dc;
-                    }
-                    if (nr == r && nc == c) {
-                        continue; // 这个方向不能移动
-                    }
-
-                    // 生成新盘面副本，执行移动
-                    GameHuaRongDaoLayout nextLayout = curLayout.copy(false);
-                    GameHuaRongDaoPiece nextPiece = nextLayout.getPieces()[piece.getId()];
-                    // 记录step
-                    GameHuaRongDaoStep step = nextPiece.stepRecord(curSteps.size() + 1, 0, nr, nc);
-                    nextPiece.moveTo(nr, nc);
-
-                    GameHuaRongDaoBoardState nextState = new GameHuaRongDaoBoardState(nextLayout.getPieces());
-                    if (!visited.contains(nextState)) {
-                        visited.add(nextState);
-                        List<GameHuaRongDaoStep> nextStepList = new ArrayList<>(curSteps);
-                        nextStepList.add(step);
-                        queue.offer(new Pair<>(nextLayout, nextStepList));
-                    }
-                }
-            }
+            layout.setPieces(npieces);
         }
-        return null; //无解
+        return layout;
     }
 
-// 简单Pair工具，没有就自己写静态内部类
-    static class Pair<K, V> {
-
-        private K k;
-        private V v;
-
-        public Pair(K k, V v) {
-            this.k = k;
-            this.v = v;
-        }
-
-        public K getKey() {
-            return k;
-        }
-
-        public V getValue() {
-            return v;
-        }
-    }
 
     /*
         static
@@ -391,6 +320,101 @@ public class GameHuaRongDaoLayout {
         return true;
     }
 
+    /**
+     * BFS求解，返回从当前盘面到胜利的步骤序列；无解返回null
+     */
+    public static List<GameHuaRongDaoStep> bfsSolve(FxTask task, GameHuaRongDaoLayout layout) {
+        // 队列元素：(layout副本，已经走过的step列表)
+        Queue<Pair<GameHuaRongDaoLayout, List<GameHuaRongDaoStep>>> queue = new LinkedList<>();
+        Set<GameHuaRongDaoBoardState> visited = new HashSet<>();
+
+        GameHuaRongDaoBoardState startState = new GameHuaRongDaoBoardState(layout.getPieces());
+        queue.offer(new Pair<>(layout, new ArrayList<>()));
+        visited.add(startState);
+
+        while (!queue.isEmpty()) {
+            if (task != null && !task.isWorking()) {
+                return null;
+            }
+            Pair<GameHuaRongDaoLayout, List<GameHuaRongDaoStep>> curPair = queue.poll();
+            GameHuaRongDaoLayout curLayout = curPair.getKey();
+            List<GameHuaRongDaoStep> curSteps = curPair.getValue();
+
+            // 判断胜利
+            if (curLayout.isWin()) {
+                return curSteps;
+            }
+
+            GameHuaRongDaoPiece[] curPieces = curLayout.getPieces();
+            // 遍历每一块棋子，4个方向尝试移动
+            int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+            for (GameHuaRongDaoPiece piece : curPieces) {
+                if (task != null && !task.isWorking()) {
+                    return null;
+                }
+                for (int[] dir : dirs) {
+                    if (task != null && !task.isWorking()) {
+                        return null;
+                    }
+                    int dr = dir[0];
+                    int dc = dir[1];
+                    int r = piece.getCurrentRow();
+                    int c = piece.getCurrentCol();
+
+                    // 模拟 trySelectedMove：向该方向滑到最远合法位置
+                    int nr = r;
+                    int nc = c;
+                    while (canMove(curPieces, piece, nr + dr, nc + dc)) {
+                        nr += dr;
+                        nc += dc;
+                    }
+                    if (nr == r && nc == c) {
+                        continue; // 这个方向不能移动
+                    }
+
+                    // 生成新盘面副本，执行移动
+                    GameHuaRongDaoLayout nextLayout = curLayout.copy(false);
+                    GameHuaRongDaoPiece nextPiece = nextLayout.getPieces()[piece.getId()];
+                    // 记录step
+                    GameHuaRongDaoStep step = nextPiece.stepRecord(curSteps.size() + 1, 0, nr, nc);
+                    nextPiece.moveTo(nr, nc);
+                    if (task != null) {
+                        task.setInfo(step.info());
+                    }
+
+                    GameHuaRongDaoBoardState nextState = new GameHuaRongDaoBoardState(nextLayout.getPieces());
+                    if (!visited.contains(nextState)) {
+                        visited.add(nextState);
+                        List<GameHuaRongDaoStep> nextStepList = new ArrayList<>(curSteps);
+                        nextStepList.add(step);
+                        queue.offer(new Pair<>(nextLayout, nextStepList));
+                    }
+                }
+            }
+        }
+        return null; //无解
+    }
+
+// 简单Pair工具，没有就自己写静态内部类
+    static class Pair<K, V> {
+
+        private K k;
+        private V v;
+
+        public Pair(K k, V v) {
+            this.k = k;
+            this.v = v;
+        }
+
+        public K getKey() {
+            return k;
+        }
+
+        public V getValue() {
+            return v;
+        }
+    }
+
     /*
         get/set
      */
@@ -409,15 +433,6 @@ public class GameHuaRongDaoLayout {
 
     public GameHuaRongDaoLayout setPieces(GameHuaRongDaoPiece[] pieces) {
         this.pieces = pieces;
-        return this;
-    }
-
-    public List<GameHuaRongDaoStep> getSolution() {
-        return solution;
-    }
-
-    public GameHuaRongDaoLayout setSolution(List<GameHuaRongDaoStep> solution) {
-        this.solution = solution;
         return this;
     }
 

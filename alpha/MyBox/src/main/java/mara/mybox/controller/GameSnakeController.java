@@ -262,6 +262,7 @@ public class GameSnakeController extends BaseGameController {
                     update();
                     draw();
                 });
+                Platform.requestNextPulse();
             }
         }, interval, interval);
     }

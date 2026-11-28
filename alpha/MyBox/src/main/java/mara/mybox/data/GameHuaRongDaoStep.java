@@ -22,6 +22,11 @@ public class GameHuaRongDaoStep {
         return step;
     }
 
+    public String info() {
+        return stepNumber + "\t" + handNumber + "\t" + name + "\t"
+                + direction + "\t" + from + " --> " + to;
+    }
+
     /*
         get/set
      */

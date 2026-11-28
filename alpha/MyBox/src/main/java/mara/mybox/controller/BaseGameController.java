@@ -246,8 +246,11 @@ public class BaseGameController extends BaseWebViewController {
         if (timer != null) {
             timer.cancel();
         }
-        StyleTools.setNameIcon(startButton, message("Pause"), "iconPause.png");
-        startButton.applyCss();
+        Platform.runLater(() -> {
+            StyleTools.setNameIcon(startButton, message("Pause"), "iconPause.png");
+            startButton.applyCss();
+        });
+        Platform.requestNextPulse();
         gameOver = false;
         paused = false;
     }
@@ -256,35 +259,42 @@ public class BaseGameController extends BaseWebViewController {
         if (gameOver) {
             return;
         }
-        StyleTools.setNameIcon(startButton, message("Start"), "iconStart.png");
-        startButton.applyCss();
         if (timer != null) {
             timer.cancel();
             timer = null;
         }
-        paused = true;
         Platform.runLater(() -> {
+            StyleTools.setNameIcon(startButton, message("Start"), "iconStart.png");
+            startButton.applyCss();
             popText(Color.ORANGE, message("Paused"));
         });
+        Platform.requestNextPulse();
+        paused = true;
     }
 
     public void resumeGame() {
         if (gameOver) {
             return;
         }
-        StyleTools.setNameIcon(startButton, message("Pause"), "iconPause.png");
-        startButton.applyCss();
+        Platform.runLater(() -> {
+            StyleTools.setNameIcon(startButton, message("Pause"), "iconPause.png");
+            startButton.applyCss();
+        });
+        Platform.requestNextPulse();
         paused = false;
         restartTimer();
     }
 
     public void stopGame() {
-        StyleTools.setNameIcon(startButton, message("Start"), "iconStart.png");
-        startButton.applyCss();
         if (timer != null) {
             timer.cancel();
             timer = null;
         }
+        Platform.runLater(() -> {
+            StyleTools.setNameIcon(startButton, message("Start"), "iconStart.png");
+            startButton.applyCss();
+        });
+        Platform.requestNextPulse();
         gameOver = true;
         paused = false;
     }
@@ -297,7 +307,6 @@ public class BaseGameController extends BaseWebViewController {
             } else {
                 popInformation(info);
             }
-
         });
     }
 

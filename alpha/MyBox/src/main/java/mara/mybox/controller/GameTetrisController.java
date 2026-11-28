@@ -52,7 +52,8 @@ public class GameTetrisController extends BaseGameController {
         {{false, true, true}, {true, true, false}, {false, false, false}}, // S 3
         {{true, true, false}, {false, true, true}, {false, false, false}}, // Z 4
         {{true, true}, {true, true}}, // O 5
-        {{false, false, false, false}, {true, true, true, true}, {false, false, false, false}} // I 6
+        {{false, false, false, false}, {true, true, true, true}, {false, false,
+            false, false}} // I 6
     };
 
     private enum RotState {
@@ -500,7 +501,7 @@ public class GameTetrisController extends BaseGameController {
         timer.scheduleAtFixedRate(new TimerTask() {
             @Override
             public void run() {
-                if (gameOver) {
+                if (gameOver || paused) {
                     return;
                 }
                 Platform.runLater(() -> {
@@ -508,6 +509,7 @@ public class GameTetrisController extends BaseGameController {
                     calcGhost();
                     render();
                 });
+                Platform.requestNextPulse();
             }
         }, dropInterval, dropInterval);
     }

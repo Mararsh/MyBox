@@ -2,21 +2,20 @@ package mara.mybox.controller;
 
 import java.util.Arrays;
 import java.util.List;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import java.util.Timer;
+import java.util.TimerTask;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
+import mara.mybox.data.GameHuaRongDaoLayout;
 import mara.mybox.data.GameHuaRongDaoPiece;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
+import mara.mybox.fxml.FxSingletonTask;
 import mara.mybox.fxml.WindowTools;
 import mara.mybox.value.Fxmls;
 import static mara.mybox.value.Languages.message;
@@ -32,7 +31,6 @@ import mara.mybox.value.UserConfig;
 public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
 
     protected GameHuaRongDaoController gameController;
-    protected Timeline replayTimeline;
     protected int interval, playIndex;
     protected Pane playBoard;
     @FXML
@@ -66,9 +64,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                         if (iv > 0) {
                             interval = iv;
                             UserConfig.setInt(baseName + "Interval", interval);
-                            if (replayTimeline != null && replayTimeline.getStatus() == Animation.Status.RUNNING) {
-                                replayTimeline.stop();
-                                replayTimeline.play();
+                            if (!gameOver) {
+                                restartTimer();
                             }
                         }
                     } catch (Exception e) {
@@ -81,7 +78,7 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    public boolean setGame(GameHuaRongDaoController parent, boolean reset) {
+    public boolean setGame(GameHuaRongDaoController parent) {
         try {
             if (parent == null) {
                 close();
@@ -91,8 +88,6 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             gameController = parent;
 
             cellSize = gameController.cellSize;
-            layout = gameController.layout.copy(reset);
-            pieces = layout.getPieces();
 
             return true;
         } catch (Exception e) {
@@ -101,19 +96,18 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    // 播放记录的步骤
     public void playRecords(GameHuaRongDaoController parent) {
         try {
-            if (!setGame(parent, true)) {
+            if (!setGame(parent)) {
                 return;
             }
+            layout = gameController.layout.copy(true);
+            pieces = layout.getPieces();
 
             stepRecords.clear();
             for (GameHuaRongDaoStep step : gameController.stepRecords) {
                 stepRecords.add(step.copy());
             }
-
-            MyBoxLog.console(stepRecords.size());
 
             startGame();
         } catch (Exception e) {
@@ -121,115 +115,145 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    // 求解、播放
-    public void solve(GameHuaRongDaoController parent, boolean reset) {
-        try {
-            if (!setGame(parent, reset)) {
-                return;
+    public void solveLayout(GameHuaRongDaoController parent, boolean forCurrentStep) {
+        if (!setGame(parent)) {
+            return;
+        }
+        if (task != null) {
+            task.cancel();
+        }
+        task = new FxSingletonTask<Void>(this) {
+            private List<GameHuaRongDaoStep> solution;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    if (forCurrentStep) {
+                        layout = gameController.layout.currentStatus();
+                    } else {
+                        layout = gameController.layout.copy(true);
+                    }
+                    pieces = layout.getPieces();
+                    solution = GameHuaRongDaoLayout.bfsSolve(this, layout);
+                    return solution != null;
+
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
             }
 
-            new Task<List<GameHuaRongDaoStep>>() {
-                @Override
-                protected List<GameHuaRongDaoStep> call() throws Exception {
-                    return layout.bfsSolve();
-                }
+            @Override
+            protected void whenSucceeded() {
+                stepRecords.clear();
+                stepRecords.addAll(solution);
+                startGame();
+            }
 
-                @Override
-                protected void succeeded() {
-                    List<GameHuaRongDaoStep> res = getValue();
-                    Platform.runLater(() -> {
-                        stepRecords.clear();
-                        if (res != null) {
-                            stepRecords.addAll(res);
-                        }
-                        startGame();
-                    });
+            @Override
+            protected void whenFailed() {
+                if (isCancelled()) {
+                    setInfo(message("Cancelled"));
+                } else {
+                    setInfo(message("Failed"));
+                    gameController.popError(message("CanNotSolved"));
                 }
-            };
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-        }
+                close();
+            }
+
+        };
+        start(task);
     }
 
-    // 播放步骤
     @Override
     public void startGame() {
         try {
-            super.startGame();
-
-            refreshBoard();
-            playIndex = 0;
-            stopGame();
-
-            if (stepRecords.isEmpty()) {
-                popInformation(message("NoSolution"));
+            if (layout == null || stepRecords.isEmpty()) {
+                popError(message("NoData"));
+                close();
                 return;
             }
+            super.startGame();
 
-            replayTimeline = new Timeline();
-            replayTimeline.setCycleCount(Animation.INDEFINITE);
+            layout.reset();
+            drawPieces();
 
-            KeyFrame keyFrame = new KeyFrame(Duration.millis(interval), event -> {
-                if (playIndex >= stepRecords.size()) {
-                    stopGame();
-                    popInformation(message("PlayComplete"));
-                    return;
-                }
-                GameHuaRongDaoStep step = stepRecords.get(playIndex);
-                GameHuaRongDaoPiece piece = pieces[step.getPieceId()];
-                piece.moveTo(step.getToRow(), step.getToCol());
-                refreshBoard();
-                playIndex++;
-            });
-            replayTimeline.getKeyFrames().add(keyFrame);
-            replayTimeline.play();
+            playIndex = 0;
+            restartTimer();
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
     }
 
     @Override
-    public void pauseGame() {
-        if (replayTimeline == null) {
+    protected void restartTimer() {
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
+        if (layout == null || stepRecords.isEmpty()) {
+            popError(message("NoData"));
+            close();
             return;
         }
-        super.pauseGame();
-        replayTimeline.pause();
-    }
-
-    @Override
-    public void resumeGame() {
-        if (replayTimeline == null) {
-            return;
-        }
-        super.resumeGame();
-        replayTimeline.play();
+        timer = new Timer();
+        timer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                Platform.runLater(() -> {
+                    if (gameOver || playIndex < 0 || playIndex >= stepRecords.size()) {
+                        stopGame();
+                        return;
+                    }
+                    if (paused) {
+                        return;
+                    }
+                    GameHuaRongDaoStep step = stepRecords.get(playIndex);
+                    GameHuaRongDaoPiece piece = pieces[step.getPieceId()];
+                    piece.moveTo(step.getToRow(), step.getToCol());
+                    piece.snapToGrid();
+                    recordsTable.scrollTo(Math.max(0, playIndex - 5));
+                    recordsTable.getSelectionModel().select(playIndex);
+                    playIndex++;
+                });
+                Platform.requestNextPulse();
+            }
+        }, interval, interval);
     }
 
     @Override
     public void stopGame() {
         super.stopGame();
-        if (replayTimeline != null) {
-            replayTimeline.stop();
-            replayTimeline = null;
-        }
-    }
-
-    @Override
-    public void refreshBoard() {
-        drawPieces();
+        playIndex = 0;
     }
 
     @FXML
     @Override
     public void recoverAction() {
+        stopGame();
         startGame();
     }
 
-    // 从选中步骤开始播放
     @Override
     public void jumpTo(int index) {
+        if (stepRecords == null || index < 0 || index >= stepRecords.size()) {
+            return;
+        }
+        stopGame();
+        gameOver = false;
+        pauseGame();
 
+        layout.reset();
+        drawPieces();
+        for (int i = 0; i <= index; i++) {
+            GameHuaRongDaoStep step = stepRecords.get(i);
+            GameHuaRongDaoPiece piece = pieces[step.getPieceId()];
+            piece.moveTo(step.getToRow(), step.getToCol());
+            piece.snapToGrid();
+        }
+        playIndex = index + 1;
+        paused = false;
+        restartTimer();
     }
 
     @Override
@@ -272,27 +296,13 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    public static GameHuaRongDaoPlayController standard(GameHuaRongDaoController parent) {
+    public static GameHuaRongDaoPlayController solve(GameHuaRongDaoController parent, boolean forCurrentStep) {
         try {
             GameHuaRongDaoPlayController controller = open(parent);
             if (controller == null) {
                 return null;
             }
-            controller.solve(parent, true);
-            return controller;
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-            return null;
-        }
-    }
-
-    public static GameHuaRongDaoPlayController help(GameHuaRongDaoController parent) {
-        try {
-            GameHuaRongDaoPlayController controller = open(parent);
-            if (controller == null) {
-                return null;
-            }
-            controller.solve(parent, false);
+            controller.solveLayout(parent, forCurrentStep);
             return controller;
         } catch (Exception e) {
             MyBoxLog.error(e);
