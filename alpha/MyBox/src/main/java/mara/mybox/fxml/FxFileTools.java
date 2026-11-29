@@ -60,7 +60,6 @@ public class FxFileTools {
     }
 
     public static File getInternalFile(String resourceFile) {
-        MyBoxLog.console(resourceFile);
         if (resourceFile == null) {
             return null;
         }

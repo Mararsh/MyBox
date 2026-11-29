@@ -1,5 +1,7 @@
 package mara.mybox.controller;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Timer;
@@ -7,8 +9,12 @@ import java.util.TimerTask;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import mara.mybox.data.GameHuaRongDaoLayout;
@@ -16,7 +22,10 @@ import mara.mybox.data.GameHuaRongDaoPiece;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.FxSingletonTask;
+import mara.mybox.fxml.FxTask;
 import mara.mybox.fxml.WindowTools;
+import mara.mybox.tools.DateTools;
+import mara.mybox.tools.FileTmpTools;
 import mara.mybox.value.Fxmls;
 import static mara.mybox.value.Languages.message;
 import mara.mybox.value.UserConfig;
@@ -33,10 +42,13 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
     protected GameHuaRongDaoController gameController;
     protected int interval, playIndex;
     protected Pane playBoard;
+
     @FXML
     protected VBox stepBox;
     @FXML
     protected ComboBox<String> intervalSelector;
+    @FXML
+    protected Label infoLabel;
 
     public GameHuaRongDaoPlayController() {
         baseTitle = message("GameHuaRongDao");
@@ -104,11 +116,36 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             layout = gameController.layout.copy(true);
             pieces = layout.getPieces();
 
+            setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("PlayCurrentStepRecords"));
+
             stepRecords.clear();
             for (GameHuaRongDaoStep step : gameController.stepRecords) {
                 stepRecords.add(step.copy());
             }
 
+//            task = new FxSingletonTask<Void>(this) {
+//                File file;
+//
+//                @Override
+//                protected boolean handle() {
+//                    try {
+//                        file = FileTmpTools.generateFile("xml");
+//                        GameHuaRongDaoLayout.solveAllLayouts(this, file);
+//                        return file.exists();
+//
+//                    } catch (Exception e) {
+//                        error = e.toString();
+//                        return false;
+//                    }
+//                }
+//
+//                @Override
+//                protected void whenSucceeded() {
+//                    XmlEditorController.open(file);
+//                }
+//
+//            };
+//            start(task);
             startGame();
         } catch (Exception e) {
             MyBoxLog.error(e);
@@ -119,23 +156,35 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         if (!setGame(parent)) {
             return;
         }
+        if (forCurrentStep) {
+            layout = gameController.layout.currentStatus();
+            setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForCurrentStep"));
+        } else {
+            layout = gameController.layout.copy(true);
+            setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForLayout"));
+        }
+        pieces = layout.getPieces();
+
         if (task != null) {
             task.cancel();
         }
-        task = new FxSingletonTask<Void>(this) {
-            private List<GameHuaRongDaoStep> solution;
 
+        task = new FxSingletonTask<Void>(this) {
             @Override
             protected boolean handle() {
                 try {
+                    List<int[]> paths;
                     if (forCurrentStep) {
-                        layout = gameController.layout.currentStatus();
+                        paths = GameHuaRongDaoLayout.bfsSolve(this, layout.pieceLocations());
                     } else {
-                        layout = gameController.layout.copy(true);
+                        paths = GameHuaRongDaoLayout.getSolution(this, layout.getId());
                     }
-                    pieces = layout.getPieces();
-                    solution = GameHuaRongDaoLayout.bfsSolve(this, layout);
-                    return solution != null;
+                    if (paths == null || paths.isEmpty()) {
+                        return false;
+                    }
+                    stepRecords.clear();
+                    stepRecords.addAll(GameHuaRongDaoLayout.pathToSteps(layout, paths));
+                    return true;
 
                 } catch (Exception e) {
                     error = e.toString();
@@ -145,8 +194,6 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
 
             @Override
             protected void whenSucceeded() {
-                stepRecords.clear();
-                stepRecords.addAll(solution);
                 startGame();
             }
 
@@ -158,7 +205,24 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                     setInfo(message("Failed"));
                     gameController.popError(message("CanNotSolved"));
                 }
-                close();
+                closeStage();
+            }
+
+            @Override
+            protected void finalAction() {
+                super.finalAction();
+                if (ok) {
+                    String info = message("Step") + ": " + stepRecords.size() + "  "
+                            + message("Hand") + ": " + stepRecords.getLast().getHandNumber();
+                    if (forCurrentStep) {
+                        info += "    " + message("Cost") + ": " + DateTools.datetimeMsDuration(cost);
+                    }
+                    infoLabel.setText(info);
+                } else if (isCancelled()) {
+                    popError(message("Cancelled"));
+                } else {
+                    popError(message("CanNotSolved"));
+                }
             }
 
         };
@@ -252,8 +316,92 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             piece.snapToGrid();
         }
         playIndex = index + 1;
-        paused = false;
-        restartTimer();
+        resumeGame();
+    }
+
+    @FXML
+    public void showExportMenu(Event fevent) {
+        try {
+            if (layout == null || stepRecords == null || stepRecords.isEmpty()) {
+                return;
+            }
+            List<MenuItem> items = new ArrayList<>();
+
+            MenuItem menu;
+
+            menu = new MenuItem(message("ExportStepsXML"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                export(true, false);
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportDetailsStepsXML"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                export(true, true);
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportStepsCSV"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                export(false, false);
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportDetailStepsCSV"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                export(false, true);
+            });
+            items.add(menu);
+
+            popEventMenu(fevent, items);
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+    }
+
+    public void export(boolean isXML, boolean details) {
+        if (layout == null || stepRecords == null || stepRecords.isEmpty()) {
+            return;
+        }
+        FxTask exportTask = new FxTask<Void>(this) {
+            File file;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    file = FileTmpTools.generateFile(isXML ? "xml" : "csv");
+                    if (details) {
+                        if (isXML) {
+                            ok = GameHuaRongDaoLayout.exportStepsXML(this, file, layout, stepRecords);
+                        } else {
+                            ok = GameHuaRongDaoLayout.exportStepsCSV(this, file, layout, stepRecords);
+                        }
+                    } else {
+                        List<int[]> path = GameHuaRongDaoLayout.stepsToPath(stepRecords);
+                        if (isXML) {
+                            ok = GameHuaRongDaoLayout.exportSolutionXML(this, file, layout, path);
+                        } else {
+                            ok = GameHuaRongDaoLayout.exportSolutionCSV(this, file, layout, path);
+                        }
+                    }
+                    return ok && file.exists();
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                if (isXML) {
+                    XmlEditorController.open(file);
+                } else {
+                    Data2DManufactureController.openCSVFile(file);
+                }
+            }
+
+        };
+        start(exportTask, false);
     }
 
     @Override

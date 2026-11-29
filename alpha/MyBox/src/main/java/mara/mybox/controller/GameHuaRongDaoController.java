@@ -21,6 +21,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.util.Callback;
 import javafx.util.Duration;
 import mara.mybox.data.GameHuaRongDaoLayout;
@@ -116,7 +117,7 @@ public class GameHuaRongDaoController extends BaseGameController {
                     try {
                         int index = nv.intValue();
                         UserConfig.setInt(baseName + "LayoutIndex", index);
-                        layout = GameHuaRongDaoLayout.defaultLayout(index);
+                        layout = GameHuaRongDaoLayout.layoutByIndex(index);
                         pieces = layout.getPieces();
                         resetGame();
                     } catch (Exception e) {
@@ -311,8 +312,10 @@ public class GameHuaRongDaoController extends BaseGameController {
         try {
             double innerW = COL * cellSize;
             double innerH = ROW * cellSize;
+            double gapExtra = 28;
+            // 棋子实际布局仍然使用 BOARD_INSET
             double totalW = innerW + BOARD_INSET * 2;
-            double totalH = innerH + BOARD_INSET * 2;
+            double totalH = innerH + BOARD_INSET * 2 + gapExtra;
 
             stackPane.getChildren().clear();
 
@@ -320,15 +323,50 @@ public class GameHuaRongDaoController extends BaseGameController {
             boardPane.setPrefSize(totalW, totalH);
             boardPane.setMinSize(totalW, totalH);
             boardPane.setMaxSize(totalW, totalH);
-            boardPane.setStyle("-fx-background-color:" + bgColor
-                    + ";-fx-border-color:#664422;-fx-border-width:4px;");
+            boardPane.setStyle("-fx-background-color:" + bgColor + ";");
             boardPane.getChildren().clear();
+
+            // ========== 棋盘外框：向外多扩 6px，拉开边框和棋子的空隙 ==========
+            final double borderThickness = 4d;
+            final double borderMargin = 6d; // 外框距离棋子区域额外空隙，调大就更宽松
+            double pieceAreaX = BOARD_INSET;
+            double pieceAreaY = BOARD_INSET;
+            double pieceAreaW = COL * cellSize;
+            double pieceAreaH = ROW * cellSize;
+
+            // 外框矩形（比棋子区域整体往外扩张 borderMargin）
+            Rectangle boardBorder = new Rectangle();
+            boardBorder.setX(pieceAreaX - borderMargin);
+            boardBorder.setY(pieceAreaY - borderMargin);
+            boardBorder.setWidth(pieceAreaW + borderMargin * 2);
+            boardBorder.setHeight(pieceAreaH + borderMargin * 2);
+            boardBorder.setFill(Color.TRANSPARENT);
+            boardBorder.setStroke(Color.web("#664422"));
+            boardBorder.setStrokeWidth(borderThickness);
+            boardPane.getChildren().add(boardBorder);
+
+            // 绘制棋子（棋子坐标完全不变，依旧以BOARD_INSET为基准）
             for (GameHuaRongDaoPiece piece : pieces) {
                 piece.setCellSize(cellSize);
                 Pane pane = piece.getPane();
-
                 boardPane.getChildren().add(pane);
             }
+
+            int winCol = GameHuaRongDaoLayout.WIN_COL;
+            double exitCenterX = pieceAreaX + (winCol + 1) * cellSize;
+            double gapW = cellSize * 2;
+            double gapH = 10;
+            double gapX = exitCenterX - gapW / 2;
+            double gapY = pieceAreaY + pieceAreaH - 1;
+
+            Rectangle gapCover = new Rectangle();
+            gapCover.setX(gapX);
+            gapCover.setY(gapY);
+            gapCover.setWidth(gapW);
+            gapCover.setHeight(gapH);
+            gapCover.setFill(Color.WHITE);
+            gapCover.setStroke(Color.TRANSPARENT);
+            boardPane.getChildren().add(gapCover);
 
             stackPane.getChildren().add(boardPane);
 
@@ -372,7 +410,6 @@ public class GameHuaRongDaoController extends BaseGameController {
                     if (!isDragging) {
                         return;
                     }
-                    // 只用translate做视觉偏移，layoutX/Y不动！！
                     double deltaX = e.getSceneX() - dragStartX;
                     double deltaY = e.getSceneY() - dragStartY;
                     pane.setTranslateX(deltaX);
@@ -388,18 +425,15 @@ public class GameHuaRongDaoController extends BaseGameController {
                     double deltaX = e.getSceneX() - dragStartX;
                     double deltaY = e.getSceneY() - dragStartY;
 
-                    // ========== 【修复：拖拽自动识别主方向，滑到最远空位】 ==========
                     int stepR = 0, stepC = 0;
-// 最小拖拽阈值，很小抖动算作点击不移动
                     final double MIN_OFFSET = 8;
                     int[] dest = new int[]{originR, originC};
 
                     if (Math.abs(deltaX) > MIN_OFFSET || Math.abs(deltaY) > MIN_OFFSET) {
                         if (Math.abs(deltaX) > Math.abs(deltaY)) {
                             stepC = deltaX > 0 ? 1 : -1;
-                            // 鼠标像素 ÷ cellSize = 鼠标想要移动多少格（浮点数）
                             double wantCells = Math.abs(deltaX) / cellSize;
-                            int wantSteps = (int) Math.round(wantCells); // 想要走几格
+                            int wantSteps = (int) Math.round(wantCells);
 
                             int testC = originC;
                             int testR = originR;
@@ -408,7 +442,7 @@ public class GameHuaRongDaoController extends BaseGameController {
                                 if (canMove(piece, testR, nextC)) {
                                     testC = nextC;
                                 } else {
-                                    break; // 撞障碍物，停止
+                                    break;
                                 }
                             }
                             dest[1] = testC;
@@ -434,8 +468,6 @@ public class GameHuaRongDaoController extends BaseGameController {
                     int finalR = dest[0];
                     int finalC = dest[1];
 
-                    // =================================================================
-                    // 动画：平滑吸附到 finalR / finalC 的网格位置
                     double targetLayoutX = finalC * cellSize + GameHuaRongDaoPiece.BOARD_INSET;
                     double targetLayoutY = finalR * cellSize + BOARD_INSET;
                     double baseLayoutX = originC * cellSize + BOARD_INSET;
@@ -447,13 +479,11 @@ public class GameHuaRongDaoController extends BaseGameController {
                     tt.setToX(targetLayoutX - baseLayoutX);
                     tt.setToY(targetLayoutY - baseLayoutY);
                     tt.setOnFinished(ev -> {
-                        // 动画结束，把translate归零，同步layout位置
                         pane.setTranslateX(0);
                         pane.setTranslateY(0);
                         pane.setLayoutX(targetLayoutX);
                         pane.setLayoutY(targetLayoutY);
 
-                        // 判断是否真的移动了
                         if (finalR != originR || finalC != originC) {
                             int r = originR;
                             int c = originC;
@@ -471,7 +501,6 @@ public class GameHuaRongDaoController extends BaseGameController {
                                 playSound();
                             }
                         }
-                        // 没移动：保持原位
                     });
                     tt.play();
                     e.consume();
@@ -612,11 +641,10 @@ public class GameHuaRongDaoController extends BaseGameController {
             handCount++;
         }
         stepRecords.add(p.stepRecord(stepCount, handCount, newRow, newCol));
-        recordsTable.scrollTo(Math.clamp(stepCount - 5, 0, stepCount - 1));
+        recordsTable.scrollTo(Math.max(0, stepCount - 5));
         lastName = name;
     }
 
-    // 撤回到选中步骤，后面步骤被清除
     public void jumpTo(int index) {
         int size = index + 1;
         if (stepRecords.isEmpty() || size >= stepRecords.size()) {

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HuaRongDaoLayouts>
+    <Layout id="1">
+        <NameCn>捷足先登</NameCn>
+        <NameEn>FirstToReach</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="3" col="0" w="1" h="2"/>
+            <Piece id="3" row="3" col="1" w="1" h="2"/>
+            <Piece id="4" row="3" col="2" w="1" h="2"/>
+            <Piece id="5" row="3" col="3" w="1" h="2"/>
+            <Piece id="6" row="0" col="0" w="1" h="1"/>
+            <Piece id="7" row="1" col="0" w="1" h="1"/>
+            <Piece id="8" row="0" col="3" w="1" h="1"/>
+            <Piece id="9" row="1" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="2">
+        <NameCn>四面楚歌</NameCn>
+        <NameEn>BesiegedOnAllSides</NameEn>
+        <Pieces>
+            <Piece id="0" row="1" col="1" w="2" h="2"/>
+            <Piece id="1" row="3" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="3" col="0" w="1" h="2"/>
+            <Piece id="4" row="0" col="3" w="1" h="2"/>
+            <Piece id="5" row="2" col="3" w="1" h="2"/>
+            <Piece id="6" row="2" col="0" w="1" h="1"/>
+            <Piece id="7" row="0" col="1" w="1" h="1"/>
+            <Piece id="8" row="0" col="2" w="1" h="1"/>
+            <Piece id="9" row="4" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="3">
+        <NameCn>横刀立马</NameCn>
+        <NameEn>BlockingHorse</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="2" col="0" w="1" h="2"/>
+            <Piece id="3" row="0" col="3" w="1" h="2"/>
+            <Piece id="4" row="2" col="3" w="1" h="2"/>
+            <Piece id="5" row="0" col="0" w="1" h="1"/>
+            <Piece id="6" row="3" col="1" w="1" h="1"/>
+            <Piece id="7" row="3" col="2" w="1" h="1"/>
+            <Piece id="8" row="4" col="0" w="1" h="1"/>
+            <Piece id="9" row="4" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="4">
+        <NameCn>指挥若定</NameCn>
+        <NameEn>CalmDeployment</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="0" col="3" w="1" h="2"/>
+            <Piece id="4" row="3" col="0" w="1" h="2"/>
+            <Piece id="5" row="3" col="3" w="1" h="2"/>
+            <Piece id="6" row="2" col="0" w="1" h="1"/>
+            <Piece id="7" row="2" col="3" w="1" h="1"/>
+            <Piece id="8" row="3" col="1" w="1" h="1"/>
+            <Piece id="9" row="3" col="2" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="5">
+        <NameCn>将拥曹营</NameCn>
+        <NameEn>GeneralsGuardCao</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="4" col="0" w="2" h="1"/>
+            <Piece id="2" row="1" col="0" w="1" h="2"/>
+            <Piece id="3" row="1" col="3" w="1" h="2"/>
+            <Piece id="4" row="2" col="1" w="1" h="2"/>
+            <Piece id="5" row="2" col="2" w="1" h="2"/>
+            <Piece id="6" row="3" col="0" w="1" h="1"/>
+            <Piece id="7" row="3" col="3" w="1" h="1"/>
+            <Piece id="8" row="4" col="2" w="1" h="1"/>
+            <Piece id="9" row="4" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="6">
+        <NameCn>齐头并进</NameCn>
+        <NameEn>AdvanceSideBySide</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="3" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="0" col="3" w="1" h="2"/>
+            <Piece id="4" row="3" col="0" w="1" h="2"/>
+            <Piece id="5" row="3" col="3" w="1" h="2"/>
+            <Piece id="6" row="2" col="0" w="1" h="1"/>
+            <Piece id="7" row="2" col="1" w="1" h="1"/>
+            <Piece id="8" row="2" col="2" w="1" h="1"/>
+            <Piece id="9" row="2" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="7">
+        <NameCn>兵分三路</NameCn>
+        <NameEn>ThreeWayTroops</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="1" col="0" w="1" h="2"/>
+            <Piece id="3" row="1" col="3" w="1" h="2"/>
+            <Piece id="4" row="3" col="0" w="1" h="2"/>
+            <Piece id="5" row="3" col="3" w="1" h="2"/>
+            <Piece id="6" row="0" col="0" w="1" h="1"/>
+            <Piece id="7" row="0" col="3" w="1" h="1"/>
+            <Piece id="8" row="3" col="1" w="1" h="1"/>
+            <Piece id="9" row="3" col="2" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="8">
+        <NameCn>雨声淅沥</NameCn>
+        <NameEn>PatteringRain</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="2" col="0" w="1" h="2"/>
+            <Piece id="4" row="3" col="1" w="1" h="2"/>
+            <Piece id="5" row="2" col="3" w="1" h="2"/>
+            <Piece id="6" row="0" col="3" w="1" h="1"/>
+            <Piece id="7" row="1" col="3" w="1" h="1"/>
+            <Piece id="8" row="4" col="0" w="1" h="1"/>
+            <Piece id="9" row="4" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="9">
+        <NameCn>左右布兵</NameCn>
+        <NameEn>TroopsOnBothSides</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="4" col="1" w="2" h="1"/>
+            <Piece id="2" row="2" col="0" w="1" h="2"/>
+            <Piece id="3" row="2" col="1" w="1" h="2"/>
+            <Piece id="4" row="2" col="2" w="1" h="2"/>
+            <Piece id="5" row="2" col="3" w="1" h="2"/>
+            <Piece id="6" row="0" col="0" w="1" h="1"/>
+            <Piece id="7" row="1" col="0" w="1" h="1"/>
+            <Piece id="8" row="0" col="3" w="1" h="1"/>
+            <Piece id="9" row="1" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="10">
+        <NameCn>桃园园中</NameCn>
+        <NameEn>PeachGarden</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="4" col="1" w="2" h="1"/>
+            <Piece id="2" row="1" col="0" w="1" h="2"/>
+            <Piece id="3" row="2" col="1" w="1" h="2"/>
+            <Piece id="4" row="2" col="2" w="1" h="2"/>
+            <Piece id="5" row="1" col="3" w="1" h="2"/>
+            <Piece id="6" row="0" col="0" w="1" h="1"/>
+            <Piece id="7" row="0" col="3" w="1" h="1"/>
+            <Piece id="8" row="3" col="0" w="1" h="1"/>
+            <Piece id="9" row="3" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="11">
+        <NameCn>一路进军</NameCn>
+        <NameEn>MarchForward</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="4" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="2" col="0" w="1" h="2"/>
+            <Piece id="4" row="2" col="1" w="1" h="2"/>
+            <Piece id="5" row="2" col="2" w="1" h="2"/>
+            <Piece id="6" row="0" col="3" w="1" h="1"/>
+            <Piece id="7" row="1" col="3" w="1" h="1"/>
+            <Piece id="8" row="2" col="3" w="1" h="1"/>
+            <Piece id="9" row="3" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="12">
+        <NameCn>一路顺风</NameCn>
+        <NameEn>SmoothMarch</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="2" col="0" w="1" h="2"/>
+            <Piece id="4" row="3" col="2" w="1" h="2"/>
+            <Piece id="5" row="2" col="3" w="1" h="2"/>
+            <Piece id="6" row="0" col="3" w="1" h="1"/>
+            <Piece id="7" row="1" col="3" w="1" h="1"/>
+            <Piece id="8" row="3" col="1" w="1" h="1"/>
+            <Piece id="9" row="4" col="1" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+    <Layout id="13">
+        <NameCn>围而不歼</NameCn>
+        <NameEn>SurroundedButNotAttacked</NameEn>
+        <Pieces>
+            <Piece id="0" row="0" col="1" w="2" h="2"/>
+            <Piece id="1" row="2" col="1" w="2" h="1"/>
+            <Piece id="2" row="0" col="0" w="1" h="2"/>
+            <Piece id="3" row="2" col="0" w="1" h="2"/>
+            <Piece id="4" row="3" col="1" w="1" h="2"/>
+            <Piece id="5" row="3" col="2" w="1" h="2"/>
+            <Piece id="6" row="0" col="3" w="1" h="1"/>
+            <Piece id="7" row="1" col="3" w="1" h="1"/>
+            <Piece id="8" row="2" col="3" w="1" h="1"/>
+            <Piece id="9" row="3" col="3" w="1" h="1"/>
+        </Pieces>
+    </Layout>
+</HuaRongDaoLayouts>
