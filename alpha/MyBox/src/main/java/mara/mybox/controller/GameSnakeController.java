@@ -36,7 +36,7 @@ public class GameSnakeController extends BaseGameController {
     private Canvas canvas;
 
     @FXML
-    protected CheckBox wallCheck;
+    protected CheckBox wallCheck, gradientCheck;
     @FXML
     protected ComboBox<String> intervalSelector, blockSelector, widthSelector, heightSelector;
     @FXML
@@ -95,7 +95,15 @@ public class GameSnakeController extends BaseGameController {
                     UserConfig.setBoolean(baseName + "CrossWall", wallCheck.isSelected());
                 }
             });
-            wallCheck.setSelected(UserConfig.getBoolean(baseName + "CrossWall", false));
+            wallCheck.setSelected(UserConfig.getBoolean(baseName + "CrossWall", true));
+
+            gradientCheck.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    UserConfig.setBoolean(baseName + "Gradient", gradientCheck.isSelected());
+                }
+            });
+            gradientCheck.setSelected(UserConfig.getBoolean(baseName + "Gradient", true));
 
         } catch (Exception e) {
             MyBoxLog.error(e);
@@ -327,8 +335,10 @@ public class GameSnakeController extends BaseGameController {
 
         for (int i = 0; i < snake.size(); i++) {
             int[] seg = snake.get(i);
-            double ratio = 1.0 - (double) i / snake.size();
-            gameContext.setGlobalAlpha(ratio);
+            if (gradientCheck.isSelected()) {
+                double ratio = 1.0 - (double) i / snake.size();
+                gameContext.setGlobalAlpha(ratio);
+            }
             gameContext.setFill(snakeColor);
             gameContext.fillRect(seg[0], seg[1], blockSize - 1, blockSize - 1);
         }

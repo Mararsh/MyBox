@@ -98,7 +98,8 @@ public class GameHuaRongDaoLayout {
     }
 
     public GameHuaRongDaoLayout currentStatus() {
-        GameHuaRongDaoLayout layout = new GameHuaRongDaoLayout().setTitle(title);
+        GameHuaRongDaoLayout layout = new GameHuaRongDaoLayout()
+                .setTitle(title).setId(id);
         if (pieces != null) {
             GameHuaRongDaoPiece[] npieces = new GameHuaRongDaoPiece[pieces.length];
             for (int i = 0; i < pieces.length; i++) {
