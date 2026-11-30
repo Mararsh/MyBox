@@ -1,5 +1,6 @@
 package mara.mybox.controller;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.animation.TranslateTransition;
@@ -11,17 +12,21 @@ import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.transform.Transform;
 import javafx.util.Callback;
 import javafx.util.Duration;
 import mara.mybox.data.GameHuaRongDaoLayout;
@@ -31,8 +36,11 @@ import mara.mybox.data.GameHuaRongDaoPiece;
 import static mara.mybox.data.GameHuaRongDaoPiece.BOARD_INSET;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
+import mara.mybox.fxml.FxTask;
+import mara.mybox.fxml.NodeTools;
 import mara.mybox.fxml.PopTools;
 import mara.mybox.fxml.image.FxColorTools;
+import mara.mybox.tools.FileTmpTools;
 import static mara.mybox.value.Languages.message;
 import mara.mybox.value.UserConfig;
 
@@ -579,7 +587,7 @@ public class GameHuaRongDaoController extends BaseGameController {
                 items.add(menu);
             }
 
-            menu = new MenuItem(message("FindSolutionForCurrentStep"));
+            menu = new MenuItem(message("FindSolutionForCurrentStatus"));
             menu.setOnAction((ActionEvent menuItemEvent) -> {
                 GameHuaRongDaoPlayController.solve(this, true);
             });
@@ -588,6 +596,26 @@ public class GameHuaRongDaoController extends BaseGameController {
             menu = new MenuItem(message("FindSolutionForLayout"));
             menu.setOnAction((ActionEvent menuItemEvent) -> {
                 GameHuaRongDaoPlayController.solve(this, false);
+            });
+            items.add(menu);
+
+            items.add(new SeparatorMenuItem());
+
+            menu = new MenuItem(message("ExportPiecesXML"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                exportPiecesXML();
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportPiecesCSV"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                exportPiecesCSV();
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportLayoutHTML"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                exportLayoutHtml();
             });
             items.add(menu);
 
@@ -619,6 +647,96 @@ public class GameHuaRongDaoController extends BaseGameController {
     public boolean keyDown() {
         trySelectedMove(1, 0);
         return true;
+    }
+
+    public void exportPiecesXML() {
+        if (layout == null) {
+            return;
+        }
+        FxTask exportTask = new FxTask<Void>(this) {
+            File file;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    file = FileTmpTools.generateFile("xml");
+                    ok = GameHuaRongDaoLayout.exportPiecesXML(this, file, layout);
+                    return ok && file.exists();
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                XmlEditorController.open(file);
+            }
+
+        };
+        start(exportTask, false);
+    }
+
+    public void exportPiecesCSV() {
+        if (layout == null) {
+            return;
+        }
+        FxTask exportTask = new FxTask<Void>(this) {
+            File file;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    file = FileTmpTools.generateFile("csv");
+                    ok = GameHuaRongDaoLayout.exportPiecesCSV(this, file, layout);
+                    return ok && file.exists();
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                Data2DManufactureController.openCSVFile(file);
+            }
+
+        };
+        start(exportTask, false);
+    }
+
+    public void exportLayoutHtml() {
+        if (layout == null) {
+            return;
+        }
+        double scale = NodeTools.dpiScale();
+        SnapshotParameters snapPara = new SnapshotParameters();
+        snapPara.setFill(Color.TRANSPARENT);
+        snapPara.setTransform(Transform.scale(scale, scale));
+        final Image snap = gameBox.snapshot(snapPara, null);
+
+        FxTask exportTask = new FxTask<Void>(this) {
+            File file;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    file = FileTmpTools.generateFile("html");
+                    ok = GameHuaRongDaoLayout.exportLayoutHTML(this, file, layout, stepRecords, snap);
+                    return ok && file.exists();
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                HtmlEditorController.openFile(file);
+            }
+
+        };
+        start(exportTask, false);
     }
 
     /*

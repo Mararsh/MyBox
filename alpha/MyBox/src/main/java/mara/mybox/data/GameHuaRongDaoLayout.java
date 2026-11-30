@@ -1,5 +1,6 @@
 package mara.mybox.data;
 
+import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -9,10 +10,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -20,13 +25,14 @@ import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import static mara.mybox.data.GameHuaRongDaoPiece.pieceHeight;
-import static mara.mybox.data.GameHuaRongDaoPiece.pieceName;
-import static mara.mybox.data.GameHuaRongDaoPiece.pieceWidth;
+import static mara.mybox.data.GameHuaRongDaoPiece.defaultPieces;
 import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.FxFileTools;
 import mara.mybox.fxml.FxTask;
+import mara.mybox.image.file.ImageFileWriters;
+import mara.mybox.tools.FileNameTools;
 import mara.mybox.value.Languages;
+import static mara.mybox.value.Languages.message;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -114,198 +120,7 @@ public class GameHuaRongDaoLayout {
         return locations;
     }
 
-
-    /*
-        static
-     */
-    public static File layoutsFile() {
-        return FxFileTools.getInternalFile("/data/examples/GameHuaRongDaoLayouts.xml",
-                "data", "GameHuaRongDaoLayouts.xml");
-    }
-
-    public static GameHuaRongDaoLayout layoutByIndex(int index) {
-        GameHuaRongDaoLayout result = null;
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(inputStream);
-            doc.getDocumentElement().normalize();
-
-            NodeList layoutNodes = doc.getElementsByTagName("Layout");
-            int realIndex = Math.clamp(index, 0, layoutNodes.getLength() - 1);
-            Element layoutElem = (Element) layoutNodes.item(realIndex);
-            result = parseLayout(layoutElem);
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-        }
-        return result;
-    }
-
-    public static GameHuaRongDaoLayout layoutById(int layoutId) {
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(inputStream);
-            doc.getDocumentElement().normalize();
-
-            NodeList layoutNodes = doc.getElementsByTagName("Layout");
-            for (int i = 0; i < layoutNodes.getLength(); i++) {
-                Element layoutElem = (Element) layoutNodes.item(i);
-                String idText = layoutElem.getAttribute("id").trim();
-                if (idText.isBlank()) {
-                    continue;
-                }
-                int xmlLayoutId = Integer.parseInt(idText);
-                if (xmlLayoutId == layoutId) {
-                    return parseLayout(layoutElem);
-                }
-            }
-            MyBoxLog.info("未找到layout id=" + layoutId);
-            return null;
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-            return null;
-        }
-    }
-
-    public static List<GameHuaRongDaoLayout> defaultLayouts() {
-        List<GameHuaRongDaoLayout> layouts = new ArrayList<>();
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(inputStream);
-            doc.getDocumentElement().normalize();
-
-            NodeList layoutNodes = doc.getElementsByTagName("Layout");
-            for (int i = 0; i < layoutNodes.getLength(); i++) {
-                Element layoutElem = (Element) layoutNodes.item(i);
-                GameHuaRongDaoLayout layout = parseLayout(layoutElem);
-                if (layout != null) {
-                    layouts.add(layout);
-                }
-            }
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-        }
-        return layouts;
-    }
-
-    private static GameHuaRongDaoLayout parseLayout(Element layoutElem) {
-        try {
-            String nameCn = layoutElem.getElementsByTagName("NameCn").item(0).getTextContent().trim();
-            String nameEn = layoutElem.getElementsByTagName("NameEn").item(0).getTextContent().trim();
-            GameHuaRongDaoLayout layout = new GameHuaRongDaoLayout(Languages.isChinese() ? nameCn : nameEn);
-
-            String layoutIdRaw = layoutElem.getAttribute("id").trim();
-            layout.setId(Integer.parseInt(layoutIdRaw));
-
-            NodeList pieceNodes = layoutElem.getElementsByTagName("Piece");
-            for (int p = 0; p < pieceNodes.getLength(); p++) {
-                Element pieceElem = (Element) pieceNodes.item(p);
-
-                String idRaw = pieceElem.getAttribute("id").trim();
-                String rowRaw = pieceElem.getAttribute("row").trim();
-                String colRaw = pieceElem.getAttribute("col").trim();
-                String wRaw = pieceElem.getAttribute("w").trim();
-                String hRaw = pieceElem.getAttribute("h").trim();
-
-                int pid = Integer.parseInt(idRaw);
-                int row = Integer.parseInt(rowRaw);
-                int col = Integer.parseInt(colRaw);
-
-                int w = pieceWidth(pid);
-                if (!wRaw.isBlank()) {
-                    w = Integer.parseInt(wRaw);
-                }
-                int h = pieceHeight(pid);
-                if (!hRaw.isBlank()) {
-                    h = Integer.parseInt(hRaw);
-                }
-
-                layout.getPieces()[pid].setWidth(w).setHeight(h)
-                        .setInitCol(col).setInitRow(row);
-            }
-            return layout;
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-            return null;
-        }
-    }
-
-    public static boolean canMove(GameHuaRongDaoPiece[] pieces, GameHuaRongDaoPiece p, int newRow, int newCol) {
-        int pHeight = p.getHeight();
-        int pWidth = p.getWidth();
-        if (newRow < 0 || newCol < 0 || newRow + pHeight > ROW || newCol + pWidth > COL) {
-            return false;
-        }
-        for (GameHuaRongDaoPiece other : pieces) {
-            if (other.getId() == p.getId()) {
-                continue;
-            }
-            int oRow = other.getCurrentRow();
-            int oCol = other.getCurrentCol();
-            int oH = other.getHeight();
-            int oW = other.getWidth();
-            boolean noOverlap
-                    = (newRow + pHeight <= oRow)
-                    || (oRow + oH <= newRow)
-                    || (newCol + pWidth <= oCol)
-                    || (oCol + oW <= newCol);
-            if (!noOverlap) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public static boolean isWin(int[][] pieces) {
-        if (pieces == null) {
-            return false;
-        }
-        int[] cao = pieces[0];
-        return cao[1] == WIN_ROW && cao[2] == WIN_COL;
-    }
-
-    public static boolean canMove(int[][] pieces, int pid, int newRow, int newCol) {
-        int pHeight = pieceHeight(pid);
-        int pWidth = pieceWidth(pid);
-        if (newRow < 0 || newCol < 0 || newRow + pHeight > ROW || newCol + pWidth > COL) {
-            return false;
-        }
-        for (int[] piece : pieces) {
-            int otherId = piece[0];
-            if (otherId == pid) {
-                continue;
-            }
-            int oRow = piece[1];
-            int oCol = piece[2];
-            int oHeight = pieceHeight(otherId);
-            int oWidth = pieceWidth(otherId);
-
-            boolean noOverlap
-                    = (newRow + pHeight <= oRow)
-                    || (oRow + oHeight <= newRow)
-                    || (newCol + pWidth <= oCol)
-                    || (oCol + oWidth <= newCol);
-            if (!noOverlap) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    static class BfsNode {
-
-        int[][] state;
-        List<int[]> path;
-
-        BfsNode(int[][] s, List<int[]> p) {
-            state = s;
-            path = p;
-        }
-    }
-
-    public static List<int[]> bfsSolve(FxTask task, int[][] startPieces) {
+    public List<int[]> bfsSolve(FxTask task, int[][] startPieces) {
         if (task != null && !task.isWorking() || startPieces == null) {
             return null;
         }
@@ -361,7 +176,7 @@ public class GameHuaRongDaoLayout {
                     newPath = new ArrayList<>(nodePath);
                     newPath.add(new int[]{pid, newRow, newCol});
                     if (task != null && ++count % 100 == 0) {
-                        task.setInfo(pieceName(pid) + " " + row + "," + col + "  --->  " + newRow + "," + newCol);
+                        task.setInfo(pieces[pid].getName() + " " + row + "," + col + "  --->  " + newRow + "," + newCol);
                     }
 
                     if (isWin(nextBoard)) {
@@ -372,6 +187,199 @@ public class GameHuaRongDaoLayout {
             }
         }
         return null;
+    }
+
+    public boolean canMove(int[][] status, int pid, int newRow, int newCol) {
+        int pHeight = pieces[pid].getHeight();
+        int pWidth = pieces[pid].getWidth();
+        if (newRow < 0 || newCol < 0 || newRow + pHeight > ROW || newCol + pWidth > COL) {
+            return false;
+        }
+        for (int[] piece : status) {
+            int otherId = piece[0];
+            if (otherId == pid) {
+                continue;
+            }
+            int oRow = piece[1];
+            int oCol = piece[2];
+            int oHeight = pieces[otherId].getHeight();
+            int oWidth = pieces[otherId].getWidth();
+
+            boolean noOverlap
+                    = (newRow + pHeight <= oRow)
+                    || (oRow + oHeight <= newRow)
+                    || (newCol + pWidth <= oCol)
+                    || (oCol + oWidth <= newCol);
+            if (!noOverlap) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /*
+        static
+     */
+    public static File layoutsFile() {
+        return FxFileTools.getInternalFile("/data/examples/GameHuaRongDaoLayouts.xml",
+                "data", "GameHuaRongDaoLayouts.xml");
+    }
+
+    public static GameHuaRongDaoLayout layoutByIndex(int index) {
+        GameHuaRongDaoLayout result = null;
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(inputStream);
+            doc.getDocumentElement().normalize();
+
+            NodeList layoutNodes = doc.getElementsByTagName("Layout");
+            int realIndex = Math.clamp(index, 0, layoutNodes.getLength() - 1);
+            Element layoutElem = (Element) layoutNodes.item(realIndex);
+            result = parseLayout(defaultPieces(), layoutElem);
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+        return result;
+    }
+
+    public static GameHuaRongDaoLayout layoutById(int layoutId) {
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(inputStream);
+            doc.getDocumentElement().normalize();
+
+            NodeList layoutNodes = doc.getElementsByTagName("Layout");
+            for (int i = 0; i < layoutNodes.getLength(); i++) {
+                Element layoutElem = (Element) layoutNodes.item(i);
+                String idText = layoutElem.getAttribute("id").trim();
+                if (idText.isBlank()) {
+                    continue;
+                }
+                int xmlLayoutId = Integer.parseInt(idText);
+                if (xmlLayoutId == layoutId) {
+                    return parseLayout(defaultPieces(), layoutElem);
+                }
+            }
+            MyBoxLog.info("未找到layout id=" + layoutId);
+            return null;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
+    public static List<GameHuaRongDaoLayout> defaultLayouts() {
+        List<GameHuaRongDaoLayout> layouts = new ArrayList<>();
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(inputStream);
+            doc.getDocumentElement().normalize();
+
+            NodeList layoutNodes = doc.getElementsByTagName("Layout");
+            GameHuaRongDaoPiece[] defaultPieces = defaultPieces();
+            for (int i = 0; i < layoutNodes.getLength(); i++) {
+                Element layoutElem = (Element) layoutNodes.item(i);
+                GameHuaRongDaoLayout layout = parseLayout(defaultPieces, layoutElem);
+                if (layout != null) {
+                    layouts.add(layout);
+                }
+            }
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+        return layouts;
+    }
+
+    private static GameHuaRongDaoLayout parseLayout(GameHuaRongDaoPiece[] defaultPieces, Element layoutElem) {
+        try {
+            String nameCn = layoutElem.getElementsByTagName("NameCn").item(0).getTextContent().trim();
+            String nameEn = layoutElem.getElementsByTagName("NameEn").item(0).getTextContent().trim();
+            GameHuaRongDaoLayout layout = new GameHuaRongDaoLayout(Languages.isChinese() ? nameCn : nameEn);
+
+            String layoutIdRaw = layoutElem.getAttribute("id").trim();
+            layout.setId(Integer.parseInt(layoutIdRaw));
+
+            NodeList pieceNodes = layoutElem.getElementsByTagName("Piece");
+            for (int p = 0; p < pieceNodes.getLength(); p++) {
+                Element pieceElem = (Element) pieceNodes.item(p);
+
+                String idRaw = pieceElem.getAttribute("id").trim();
+                String rowRaw = pieceElem.getAttribute("row").trim();
+                String colRaw = pieceElem.getAttribute("col").trim();
+                String wRaw = pieceElem.getAttribute("w").trim();
+                String hRaw = pieceElem.getAttribute("h").trim();
+
+                int pid = Integer.parseInt(idRaw);
+                int row = Integer.parseInt(rowRaw);
+                int col = Integer.parseInt(colRaw);
+
+                int w = defaultPieces[pid].getWidth();
+                try {
+                    w = Integer.parseInt(wRaw);
+                } catch (Exception e) {
+                }
+                int h = defaultPieces[pid].getHeight();
+                try {
+                    h = Integer.parseInt(hRaw);
+                } catch (Exception e) {
+                }
+
+                layout.getPieces()[pid].setWidth(w).setHeight(h)
+                        .setInitCol(col).setInitRow(row);
+            }
+            return layout;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
+    public static boolean canMove(GameHuaRongDaoPiece[] pieces, GameHuaRongDaoPiece p, int newRow, int newCol) {
+        int pHeight = p.getHeight();
+        int pWidth = p.getWidth();
+        if (newRow < 0 || newCol < 0 || newRow + pHeight > ROW || newCol + pWidth > COL) {
+            return false;
+        }
+        for (GameHuaRongDaoPiece other : pieces) {
+            if (other.getId() == p.getId()) {
+                continue;
+            }
+            int oRow = other.getCurrentRow();
+            int oCol = other.getCurrentCol();
+            int oH = other.getHeight();
+            int oW = other.getWidth();
+            boolean noOverlap
+                    = (newRow + pHeight <= oRow)
+                    || (oRow + oH <= newRow)
+                    || (newCol + pWidth <= oCol)
+                    || (oCol + oW <= newCol);
+            if (!noOverlap) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean isWin(int[][] pieces) {
+        if (pieces == null) {
+            return false;
+        }
+        int[] cao = pieces[0];
+        return cao[1] == WIN_ROW && cao[2] == WIN_COL;
+    }
+
+    static class BfsNode {
+
+        int[][] state;
+        List<int[]> path;
+
+        BfsNode(int[][] s, List<int[]> p) {
+            state = s;
+            path = p;
+        }
     }
 
     private static int[][] copyBoard(int[][] src) {
@@ -469,7 +477,7 @@ public class GameHuaRongDaoLayout {
                 try {
                     GameHuaRongDaoLayout solveLayout = originLayout.copy(true);
                     int[][] startBoard = solveLayout.pieceLocations();
-                    List<int[]> bfsPath = bfsSolve(task, startBoard);
+                    List<int[]> bfsPath = solveLayout.bfsSolve(task, startBoard);
 
                     Element solutionElem = doc.createElement("Solution");
                     solutionElem.setAttribute("layoutIndex", String.valueOf(originLayout.getId()));
@@ -562,6 +570,96 @@ public class GameHuaRongDaoLayout {
         }
     }
 
+    public static boolean exportPiecesXML(FxTask task, File file, GameHuaRongDaoLayout layout) {
+        if (file == null || layout == null || layout.getPieces() == null) {
+            return false;
+        }
+        try (FileOutputStream fos = new FileOutputStream(file);
+                OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
+
+            writer.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            writer.write("<Pieces layoutId=\"" + layout.getId() + "\" "
+                    + "title=\"" + escapeXml(layout.getTitle()) + "\" " + ">\n");
+
+            GameHuaRongDaoPiece[] pieces = layout.getPieces();
+            for (int i = 0; i < pieces.length; i++) {
+                if (task != null && !task.isWorking()) {
+                    return false;
+                }
+                GameHuaRongDaoPiece piece = pieces[i];
+                if (piece == null) {
+                    continue;
+                }
+
+                StringBuilder sb = new StringBuilder();
+                sb.append("  <Piece ");
+                sb.append("id=\"").append(piece.getId()).append("\" ");
+                sb.append("name=\"").append(escapeXml(piece.getName())).append("\" ");
+                sb.append("width=\"").append(piece.getWidth()).append("\" ");
+                sb.append("height=\"").append(piece.getHeight()).append("\" ");
+                sb.append("initRow=\"").append(piece.getInitRow()).append("\" ");
+                sb.append("initCol=\"").append(piece.getInitCol()).append("\" ");
+                sb.append("color=\"").append(colorHex(piece.getColor() != null ? piece.getColor() : piece.getDefaultColor())).append("\" ");
+                sb.append("currentRow=\"").append(piece.getCurrentRow()).append("\" ");
+                sb.append("currentCol=\"").append(piece.getCurrentCol()).append("\" ");
+                sb.append("/>\n");
+
+                writer.write(sb.toString());
+            }
+
+            writer.write("</Pieces>\n");
+            writer.flush();
+            return true;
+
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return false;
+        }
+    }
+
+    public static boolean exportPiecesCSV(FxTask task, File file, GameHuaRongDaoLayout layout) {
+        if (file == null || layout == null || layout.getPieces() == null) {
+            return false;
+        }
+        try (FileOutputStream fos = new FileOutputStream(file);
+                OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
+            writer.write("# layout: " + layout.getId() + "  " + layout.getTitle() + "\n");
+            writer.write("id,name,width,height,initRow,initCol,color,currentRow,currentCol\n");
+
+            GameHuaRongDaoPiece[] pieces = layout.getPieces();
+            for (int i = 0; i < pieces.length; i++) {
+                if (task != null && !task.isWorking()) {
+                    return false;
+                }
+                GameHuaRongDaoPiece piece = pieces[i];
+                if (piece == null) {
+                    continue;
+                }
+
+                StringBuilder sb = new StringBuilder();
+                sb.append(piece.getId()).append(",");
+                sb.append(escapeCsv(piece.getName())).append(",");
+                sb.append(piece.getWidth()).append(",");
+                sb.append(piece.getHeight()).append(",");
+                sb.append(piece.getInitRow()).append(",");
+                sb.append(piece.getInitCol()).append(",");
+                sb.append(colorHex(piece.getColor() != null ? piece.getColor() : piece.getDefaultColor()));
+                sb.append(piece.getCurrentRow()).append(",");
+                sb.append(piece.getCurrentCol()).append(",");
+                sb.append("\n");
+
+                writer.write(sb.toString());
+            }
+
+            writer.flush();
+            return true;
+
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return false;
+        }
+    }
+
     public static boolean exportSolutionXML(FxTask task, File file, GameHuaRongDaoLayout layout, List<int[]> bfsPath) {
         if (file == null || layout == null || bfsPath == null || bfsPath.isEmpty()) {
             return false;
@@ -570,7 +668,7 @@ public class GameHuaRongDaoLayout {
                 OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
 
             writer.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-            writer.write("<BfsPathResult layoutId=\"" + layout.getId() + "\" "
+            writer.write("<BfsPath layoutId=\"" + layout.getId() + "\" "
                     + "title=\"" + escapeXml(layout.getTitle()) + "\">\n");
 
             for (int pIdx = 0; pIdx < bfsPath.size(); pIdx++) {
@@ -596,7 +694,7 @@ public class GameHuaRongDaoLayout {
                 writer.write(sb.toString());
             }
 
-            writer.write("</BfsPathResult>\n");
+            writer.write("</BfsPath>\n");
             writer.flush();
             return true;
 
@@ -615,7 +713,7 @@ public class GameHuaRongDaoLayout {
                 OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
 
             writer.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-            writer.write("<StepRecordsResult layoutId=\"" + layout.getId() + "\" "
+            writer.write("<StepRecords layoutId=\"" + layout.getId() + "\" "
                     + "title=\"" + escapeXml(layout.getTitle()) + "\">\n");
 
             for (int i = 0; i < stepList.size(); i++) {
@@ -641,7 +739,7 @@ public class GameHuaRongDaoLayout {
 
                 writer.write(sb.toString());
             }
-            writer.write("</StepRecordsResult>\n");
+            writer.write("</StepRecords>\n");
             writer.flush();
             return true;
         } catch (Exception e) {
@@ -751,6 +849,182 @@ public class GameHuaRongDaoLayout {
         }
         return val;
     }
+
+    public static boolean exportLayoutHTML(FxTask task, File file, GameHuaRongDaoLayout layout,
+            List<GameHuaRongDaoStep> steps, Image snap) {
+        if (file == null || layout == null) {
+            return false;
+        }
+        String imageName = null;
+        if (snap != null) {
+            try {
+                imageName = "snap-" + new Date().getTime() + ".jpg";
+                String subPath = FileNameTools.prefix(file.getName());
+                String path = file.getParent() + File.separator + subPath;
+                (new File(path)).mkdirs();
+                BufferedImage bufferedImage = SwingFXUtils.fromFXImage(snap, null);
+                if (task != null && !task.isWorking()) {
+                    return false;
+                }
+                String tfile = path + File.separator + imageName;
+                ImageFileWriters.writeImageFile(task, bufferedImage, "jpg", tfile);
+                if (task != null && !task.isWorking()) {
+                    return false;
+                }
+                if (new File(tfile).exists()) {
+                    imageName = tfile;
+                } else {
+                    imageName = null;
+                }
+            } catch (Exception e) {
+                imageName = null;
+            }
+        }
+
+        try (FileOutputStream fos = new FileOutputStream(file);
+                OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
+            StringBuilder sb = new StringBuilder(4096);
+
+            String title = escapeHtml(message("GameHuaRongDao") + " - " + layout.getId() + " " + layout.getTitle());
+
+            sb.append("<!DOCTYPE html>\n");
+            sb.append("<html lang=\"").append(Languages.isChinese() ? "zh-CN" : "en").append("\">\n");
+            sb.append("<head>\n");
+            sb.append("<meta charset=\"UTF-8\">\n");
+            sb.append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+            sb.append("<title>").append(title).append("</title>\n");
+            sb.append("<style>\n");
+            sb.append("body{margin:0;padding:24px;background:#f6f1e7;color:#332211;font-family:Arial,'Microsoft YaHei',sans-serif;}\n");
+            sb.append("h1{font-size:26px;margin:0 0 12px;}\n");
+            sb.append(".meta{margin-bottom:18px;color:#664422;}\n");
+            sb.append(".card{background:#fff;border:1px solid #d9c7ad;border-radius:12px;padding:18px;margin-bottom:18px;}\n");
+            sb.append("h2{font-size:18px;margin:0 0 12px;}\n");
+            sb.append("table{border-collapse:collapse;width:100%;font-size:14px;}\n");
+            sb.append("th,td{border:1px solid #d9c7ad;padding:8px;text-align:center;}\n");
+            sb.append("th{background:#f0e2c8;}\n");
+            sb.append(".swatch{display:inline-block;width:18px;height:18px;border:1px solid #999;border-radius:4px;vertical-align:middle;margin-right:6px;}\n");
+            sb.append("img{max-width:320px;border:1px solid #d9c7ad;border-radius:8px;background:#fff;}\n");
+            sb.append(".placeholder{color:#888;padding:16px;border:1px dashed #ccc;border-radius:8px;text-align:center;}\n");
+            sb.append("</style>\n");
+            sb.append("</head>\n");
+            sb.append("<body>\n");
+
+            sb.append("<h1>").append(escapeHtml(title)).append("</h1>\n");
+
+            if (imageName != null) {
+                sb.append("<section class=\"card\">\n");
+                sb.append("<div align=\"center\"><img src=\"")
+                        .append(new File(imageName).toURI().toString())
+                        .append("\"  style=\"max-width:70%;\" ></div>\n");
+                sb.append("</section>\n");
+            }
+
+            sb.append("<section class=\"card\">\n");
+            sb.append("<table>\n");
+            sb.append("<thead><tr>");
+            sb.append("<th>").append(message("ID")).append("</th>");
+            sb.append("<th>").append(message("Name")).append("</th>");
+            sb.append("<th>").append(message("Width")).append("</th>");
+            sb.append("<th>").append(message("Height")).append("</th>");
+            sb.append("<th>").append(message("InitRow")).append("</th>");
+            sb.append("<th>").append(message("InitCol")).append("</th>");
+            sb.append("<th>").append(message("Color")).append("</th>");
+            sb.append("<th>").append(message("CurrentRow")).append("</th>");
+            sb.append("<th>").append(message("CurrentCol")).append("</th>");
+            sb.append("</tr></thead>\n");
+            sb.append("<tbody>\n");
+
+            GameHuaRongDaoPiece[] pieces = layout.getPieces();
+            if (pieces != null) {
+                for (GameHuaRongDaoPiece piece : pieces) {
+                    if (task != null && !task.isWorking()) {
+                        return false;
+                    }
+                    if (piece == null) {
+                        continue;
+                    }
+                    Color color = piece.getColor() != null ? piece.getColor() : piece.getDefaultColor();
+                    String colorHex = colorHex(color);
+                    sb.append("<tr>");
+                    sb.append("<td>").append(piece.getId()).append("</td>");
+                    sb.append("<td>").append(escapeHtml(piece.getName())).append("</td>");
+                    sb.append("<td>").append(piece.getWidth()).append("</td>");
+                    sb.append("<td>").append(piece.getHeight()).append("</td>");
+                    sb.append("<td>").append(piece.getInitRow()).append("</td>");
+                    sb.append("<td>").append(piece.getInitCol()).append("</td>");
+                    sb.append("<td><span class=\"swatch\" style=\"background:").append(colorHex).append("\"></span>");
+                    sb.append(colorHex).append("</td>");
+                    sb.append("<td>").append(piece.getCurrentRow()).append("</td>");
+                    sb.append("<td>").append(piece.getCurrentCol()).append("</td>");
+                    sb.append("</tr>\n");
+                }
+            }
+            sb.append("</tbody>\n</table>\n</section>\n");
+
+            if (steps != null && !steps.isEmpty()) {
+                sb.append("<section class=\"card\">\n");
+                sb.append("<h2>").append(message("Step")).append("</h2>\n");
+                sb.append("<table>\n");
+                sb.append("<thead><tr>");
+                sb.append("<th>").append(message("Step")).append("</th>");
+                sb.append("<th>").append(message("Handle")).append("</th>");
+                sb.append("<th>").append(message("Name")).append("</th>");
+                sb.append("<th>").append(message("Direction")).append("</th>");
+                sb.append("<th>").append(message("From")).append("</th>");
+                sb.append("<th>").append(message("To")).append("</th>");
+                sb.append("</tr></thead>\n");
+                sb.append("<tbody>\n");
+                for (GameHuaRongDaoStep step : steps) {
+                    if (task != null && !task.isWorking()) {
+                        return false;
+                    }
+                    GameHuaRongDaoPiece piece = pieces[step.getPieceId()];
+                    Color color = piece.getColor() != null ? piece.getColor() : piece.getDefaultColor();
+                    String colorHex = colorHex(color);
+                    sb.append("<tr>");
+                    sb.append("<td>").append(step.getStepNumber()).append("</td>");
+                    sb.append("<td>").append(step.getHandNumber()).append("</td>");
+                    sb.append("<td style=\"color:").append(colorHex).append(";font-weight:bold;\">")
+                            .append(escapeHtml(step.getName())).append("</td>");
+                    sb.append("<td>").append(escapeHtml(step.getDirection())).append("</td>");
+                    sb.append("<td>").append(escapeHtml(step.getFrom())).append("</td>");
+                    sb.append("<td>").append(escapeHtml(step.getTo())).append("</td>");
+                    sb.append("</tr>\n");
+                }
+                sb.append("</tbody>\n</table>\n");
+                sb.append("</section>\n");
+            }
+
+            sb.append("</body>\n</html>");
+            writer.write(sb.toString());
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return false;
+        }
+        return true;
+    }
+
+    private static String escapeHtml(String text) {
+        if (text == null || text.isBlank()) {
+            return "";
+        }
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
+    }
+
+    private static String colorHex(Color color) {
+        if (color == null) {
+            return "";
+        }
+        return String.format("#%02X%02X%02X",
+                (int) Math.round(color.getRed() * 255),
+                (int) Math.round(color.getGreen() * 255),
+                (int) Math.round(color.getBlue() * 255));
+    }
+
 
     /*
         get/set

@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import mara.mybox.data.GameHuaRongDaoLayout;
@@ -152,13 +153,13 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    public void solveLayout(GameHuaRongDaoController parent, boolean forCurrentStep) {
+    public void solveLayout(GameHuaRongDaoController parent, boolean forCurrentStatus) {
         if (!setGame(parent)) {
             return;
         }
-        if (forCurrentStep) {
+        if (forCurrentStatus) {
             layout = gameController.layout.currentStatus();
-            setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForCurrentStep"));
+            setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForCurrentStatus"));
         } else {
             layout = gameController.layout.copy(true);
             setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForLayout"));
@@ -174,8 +175,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             protected boolean handle() {
                 try {
                     List<int[]> paths;
-                    if (forCurrentStep) {
-                        paths = GameHuaRongDaoLayout.bfsSolve(this, layout.pieceLocations());
+                    if (forCurrentStatus) {
+                        paths = layout.bfsSolve(this, layout.pieceLocations());
                     } else {
                         paths = GameHuaRongDaoLayout.getSolution(this, layout.getId());
                     }
@@ -203,7 +204,7 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                     setInfo(message("Cancelled"));
                 } else {
                     setInfo(message("Failed"));
-                    gameController.popError(message("CanNotSolved"));
+                    gameController.popError(message("CanNotSolve"));
                 }
                 closeStage();
             }
@@ -214,14 +215,14 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                 if (ok) {
                     String info = message("Step") + ": " + stepRecords.size() + "  "
                             + message("Hand") + ": " + stepRecords.getLast().getHandNumber();
-                    if (forCurrentStep) {
+                    if (forCurrentStatus) {
                         info += "    " + message("Cost") + ": " + DateTools.datetimeMsDuration(cost);
                     }
                     infoLabel.setText(info);
                 } else if (isCancelled()) {
                     popError(message("Cancelled"));
                 } else {
-                    popError(message("CanNotSolved"));
+                    popError(message("CanNotSolve"));
                 }
             }
 
@@ -239,11 +240,25 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             }
             super.startGame();
 
+            resetGame();
+
+            restartTimer();
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+    }
+
+    @Override
+    public void resetGame() {
+        try {
+            if (layout == null) {
+                return;
+            }
             layout.reset();
             drawPieces();
-
             playIndex = 0;
-            restartTimer();
+            recordsTable.scrollTo(0);
+            recordsTable.getSelectionModel().clearSelection();
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
@@ -288,14 +303,13 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
     @Override
     public void stopGame() {
         super.stopGame();
-        playIndex = 0;
+        resetGame();
     }
 
     @FXML
     @Override
     public void recoverAction() {
         stopGame();
-        startGame();
     }
 
     @Override
@@ -315,8 +329,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             piece.moveTo(step.getToRow(), step.getToCol());
             piece.snapToGrid();
         }
-        playIndex = index + 1;
-        resumeGame();
+        playIndex = index;
+        recordsTable.getSelectionModel().select(playIndex);
     }
 
     @FXML
@@ -331,25 +345,45 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
 
             menu = new MenuItem(message("ExportStepsXML"));
             menu.setOnAction((ActionEvent menuItemEvent) -> {
-                export(true, false);
+                exportSolutionsXML(false);
             });
             items.add(menu);
 
             menu = new MenuItem(message("ExportDetailsStepsXML"));
             menu.setOnAction((ActionEvent menuItemEvent) -> {
-                export(true, true);
+                exportSolutionsXML(true);
             });
             items.add(menu);
 
             menu = new MenuItem(message("ExportStepsCSV"));
             menu.setOnAction((ActionEvent menuItemEvent) -> {
-                export(false, false);
+                exportSolutionsCSV(false);
             });
             items.add(menu);
 
             menu = new MenuItem(message("ExportDetailStepsCSV"));
             menu.setOnAction((ActionEvent menuItemEvent) -> {
-                export(false, true);
+                exportSolutionsCSV(true);
+            });
+            items.add(menu);
+
+            items.add(new SeparatorMenuItem());
+
+            menu = new MenuItem(message("ExportPiecesXML"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                exportPiecesXML();
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportPiecesCSV"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                exportPiecesCSV();
+            });
+            items.add(menu);
+
+            menu = new MenuItem(message("ExportLayoutHTML"));
+            menu.setOnAction((ActionEvent menuItemEvent) -> {
+                exportLayoutHtml();
             });
             items.add(menu);
 
@@ -359,7 +393,7 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    public void export(boolean isXML, boolean details) {
+    public void exportSolutionsXML(boolean details) {
         if (layout == null || stepRecords == null || stepRecords.isEmpty()) {
             return;
         }
@@ -369,20 +403,12 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             @Override
             protected boolean handle() {
                 try {
-                    file = FileTmpTools.generateFile(isXML ? "xml" : "csv");
+                    file = FileTmpTools.generateFile("xml");
                     if (details) {
-                        if (isXML) {
-                            ok = GameHuaRongDaoLayout.exportStepsXML(this, file, layout, stepRecords);
-                        } else {
-                            ok = GameHuaRongDaoLayout.exportStepsCSV(this, file, layout, stepRecords);
-                        }
+                        ok = GameHuaRongDaoLayout.exportStepsXML(this, file, layout, stepRecords);
                     } else {
-                        List<int[]> path = GameHuaRongDaoLayout.stepsToPath(stepRecords);
-                        if (isXML) {
-                            ok = GameHuaRongDaoLayout.exportSolutionXML(this, file, layout, path);
-                        } else {
-                            ok = GameHuaRongDaoLayout.exportSolutionCSV(this, file, layout, path);
-                        }
+                        ok = GameHuaRongDaoLayout.exportSolutionXML(this, file, layout,
+                                GameHuaRongDaoLayout.stepsToPath(stepRecords));
                     }
                     return ok && file.exists();
                 } catch (Exception e) {
@@ -393,11 +419,40 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
 
             @Override
             protected void whenSucceeded() {
-                if (isXML) {
-                    XmlEditorController.open(file);
-                } else {
-                    Data2DManufactureController.openCSVFile(file);
+                XmlEditorController.open(file);
+            }
+
+        };
+        start(exportTask, false);
+    }
+
+    public void exportSolutionsCSV(boolean details) {
+        if (layout == null || stepRecords == null || stepRecords.isEmpty()) {
+            return;
+        }
+        FxTask exportTask = new FxTask<Void>(this) {
+            File file;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    file = FileTmpTools.generateFile("csv");
+                    if (details) {
+                        ok = GameHuaRongDaoLayout.exportStepsCSV(this, file, layout, stepRecords);
+                    } else {
+                        ok = GameHuaRongDaoLayout.exportSolutionCSV(this, file, layout,
+                                GameHuaRongDaoLayout.stepsToPath(stepRecords));
+                    }
+                    return ok && file.exists();
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
                 }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                Data2DManufactureController.openCSVFile(file);
             }
 
         };
@@ -444,13 +499,13 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
     }
 
-    public static GameHuaRongDaoPlayController solve(GameHuaRongDaoController parent, boolean forCurrentStep) {
+    public static GameHuaRongDaoPlayController solve(GameHuaRongDaoController parent, boolean forCurrentStatus) {
         try {
             GameHuaRongDaoPlayController controller = open(parent);
             if (controller == null) {
                 return null;
             }
-            controller.solveLayout(parent, forCurrentStep);
+            controller.solveLayout(parent, forCurrentStatus);
             return controller;
         } catch (Exception e) {
             MyBoxLog.error(e);

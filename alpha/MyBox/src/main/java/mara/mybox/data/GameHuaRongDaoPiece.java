@@ -18,7 +18,6 @@ public class GameHuaRongDaoPiece {
 
     public static final double PIECE_GAP = 6.0, BOARD_INSET = 8.0;
     public static final int MIN_CELL = 32, MAX_CELL = 240, DEFAULT_CELL = 100;
-    public static final GameHuaRongDaoPiece[] DefaultPieces = defaultPieces(); // Only for reference. DO NOT change its values
 
     final private String name;
     final private int id;
@@ -177,18 +176,6 @@ public class GameHuaRongDaoPiece {
         pieces[8] = new GameHuaRongDaoPiece(8, message("SoldierBing"), 1, 1, Color.web("#4C8DAE"));
         pieces[9] = new GameHuaRongDaoPiece(9, message("SoldierDing"), 1, 1, Color.web("#4C8DAE"));
         return pieces;
-    }
-
-    public static String pieceName(int pid) {
-        return DefaultPieces[pid].getName();
-    }
-
-    public static int pieceWidth(int pid) {
-        return DefaultPieces[pid].getWidth();
-    }
-
-    public static int pieceHeight(int pid) {
-        return DefaultPieces[pid].getHeight();
     }
 
     public static int fixSize(int cellSize) {
