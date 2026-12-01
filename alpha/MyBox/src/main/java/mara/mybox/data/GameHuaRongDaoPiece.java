@@ -5,6 +5,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
+import mara.mybox.value.Languages;
 import static mara.mybox.value.Languages.message;
 
 /**
@@ -73,7 +74,13 @@ public class GameHuaRongDaoPiece {
         rect.setWidth(rectW);
         rect.setHeight(rectH);
 
-        label.setFont(Font.font(Math.max(14, cellSize * 0.22)));
+        double fontSize;
+        if (Languages.isChinese()) {
+            fontSize = Math.max(14, cellSize * 0.22);
+        } else {
+            fontSize = Math.max(4, cellSize * 0.12);
+        }
+        label.setFont(Font.font(fontSize));
 
         pane.setPrefSize(stackW, stackH);
         pane.setLayoutX(currentCol * cellSize + BOARD_INSET);
@@ -184,18 +191,18 @@ public class GameHuaRongDaoPiece {
 
     public static String directionText(int dr, int dc) {
         if (dr == -1) {
-            return "上移";
+            return message("MoveUp");
         }
         if (dr == 1) {
-            return "下移";
+            return message("MoveDown");
         }
         if (dc == -1) {
-            return "左移";
+            return message("MoveLeft");
         }
         if (dc == 1) {
-            return "右移";
+            return message("MoveRight");
         }
-        return "未知";
+        return message("Unknown");
     }
 
     /*

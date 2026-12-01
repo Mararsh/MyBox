@@ -334,15 +334,13 @@ public class GameHuaRongDaoController extends BaseGameController {
             boardPane.setStyle("-fx-background-color:" + bgColor + ";");
             boardPane.getChildren().clear();
 
-            // ========== 棋盘外框：向外多扩 6px，拉开边框和棋子的空隙 ==========
             final double borderThickness = 4d;
-            final double borderMargin = 6d; // 外框距离棋子区域额外空隙，调大就更宽松
+            final double borderMargin = 6d;
             double pieceAreaX = BOARD_INSET;
             double pieceAreaY = BOARD_INSET;
             double pieceAreaW = COL * cellSize;
             double pieceAreaH = ROW * cellSize;
 
-            // 外框矩形（比棋子区域整体往外扩张 borderMargin）
             Rectangle boardBorder = new Rectangle();
             boardBorder.setX(pieceAreaX - borderMargin);
             boardBorder.setY(pieceAreaY - borderMargin);
@@ -352,8 +350,6 @@ public class GameHuaRongDaoController extends BaseGameController {
             boardBorder.setStroke(Color.web("#664422"));
             boardBorder.setStrokeWidth(borderThickness);
             boardPane.getChildren().add(boardBorder);
-
-            // 绘制棋子（棋子坐标完全不变，依旧以BOARD_INSET为基准）
             for (GameHuaRongDaoPiece piece : pieces) {
                 piece.setCellSize(cellSize);
                 Pane pane = piece.getPane();
@@ -531,8 +527,30 @@ public class GameHuaRongDaoController extends BaseGameController {
         }
     }
 
-    public boolean canMove(GameHuaRongDaoPiece p, int nr, int nc) {
-        return GameHuaRongDaoLayout.canMove(pieces, p, nr, nc);
+    public boolean canMove(GameHuaRongDaoPiece p, int newRow, int newCol) {
+        int pHeight = p.getHeight();
+        int pWidth = p.getWidth();
+        if (newRow < 0 || newCol < 0 || newRow + pHeight > ROW || newCol + pWidth > COL) {
+            return false;
+        }
+        for (GameHuaRongDaoPiece other : pieces) {
+            if (other.getId() == p.getId()) {
+                continue;
+            }
+            int oRow = other.getCurrentRow();
+            int oCol = other.getCurrentCol();
+            int oH = other.getHeight();
+            int oW = other.getWidth();
+            boolean noOverlap
+                    = (newRow + pHeight <= oRow)
+                    || (oRow + oH <= newRow)
+                    || (newCol + pWidth <= oCol)
+                    || (oCol + oW <= newCol);
+            if (!noOverlap) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void trySelectedMove(int addedRow, int addedCol) {
