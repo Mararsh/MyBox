@@ -124,29 +124,6 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                 stepRecords.add(step.copy());
             }
 
-//            task = new FxSingletonTask<Void>(this) {
-//                File file;
-//
-//                @Override
-//                protected boolean handle() {
-//                    try {
-//                        file = FileTmpTools.generateFile("xml");
-//                        GameHuaRongDaoLayout.solveAllLayouts(this, file);
-//                        return file.exists();
-//
-//                    } catch (Exception e) {
-//                        error = e.toString();
-//                        return false;
-//                    }
-//                }
-//
-//                @Override
-//                protected void whenSucceeded() {
-//                    XmlEditorController.open(file);
-//                }
-//
-//            };
-//            start(task);
             startGame();
         } catch (Exception e) {
             MyBoxLog.error(e);
@@ -291,9 +268,9 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                     GameHuaRongDaoPiece piece = pieces[step.getPieceId()];
                     piece.moveTo(step.getToRow(), step.getToCol());
                     piece.snapToGrid();
+                    playIndex++;
                     recordsTable.scrollTo(Math.max(0, playIndex - 5));
                     recordsTable.getSelectionModel().select(playIndex);
-                    playIndex++;
                 });
                 Platform.requestNextPulse();
             }
@@ -330,6 +307,7 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             piece.snapToGrid();
         }
         playIndex = index;
+        recordsTable.scrollTo(Math.max(0, playIndex - 5));
         recordsTable.getSelectionModel().select(playIndex);
     }
 

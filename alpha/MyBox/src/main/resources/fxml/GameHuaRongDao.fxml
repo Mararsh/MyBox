@@ -35,14 +35,38 @@ License:    Apache License Version 2.0
     <center>
         <VBox fx:id="contentBox" alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0" BorderPane.alignment="CENTER">
             <children>
-                  <SplitPane fx:id="splitPane" dividerPositions="0.8" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
+                  <SplitPane fx:id="splitPane" dividerPositions="0.3, 0.8" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
                      <items>
+                        <ScrollPane fx:id="leftPane" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true">
+                          <content>
+                              <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="2.0">
+                                 <children>
+                                    <TableView fx:id="recordsTable" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
+                                      <columns>
+                                        <TableColumn fx:id="stepColumn" editable="false" prefWidth="40.0" sortable="false" text="%Step" />
+                                        <TableColumn fx:id="handColumn" editable="false" prefWidth="40.0" sortable="false" text="%Hand" />
+                                          <TableColumn fx:id="nameColumn" editable="false" prefWidth="60.0" sortable="false" text="%Name" />
+                                          <TableColumn fx:id="directionColumn" editable="false" prefWidth="53.77777016162872" sortable="false" text="%Direction" />
+                                          <TableColumn fx:id="fromColumn" editable="false" prefWidth="50.0" sortable="false" text="%From" />
+                                          <TableColumn fx:id="toColumn" editable="false" prefWidth="50.0" sortable="false" text="%To" />
+                                      </columns>
+                                    </TableView>
+                                    <Label text="%DoubleClickRecordToBack" />
+                                 </children>
+                              </VBox>
+                          </content>
+                        </ScrollPane>
                             <ScrollPane fx:id="scrollPane" fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true" prefViewportHeight="504.0" prefViewportWidth="538.0">
                            <content>
                               <VBox spacing="5.0">
                                  <children>
                                     <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="5.0">
                                        <children>
+                                          <ImageView fx:id="leftPaneControl" fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../buttons/Red/iconDoubleLeft.png" />
+                                             </image>
+                                          </ImageView>
                                           <Button fx:id="operationButton" layoutX="744.0" layoutY="10.0" mnemonicParsing="false" onAction="#showSolveMenu" onMouseEntered="#showSolveMenu">
                                              <graphic>
                                                 <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
@@ -87,52 +111,25 @@ License:    Apache License Version 2.0
                                           </ImageView>
                                        </children>
                                     </HBox>
-                                    <SplitPane dividerPositions="0.6" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" VBox.vgrow="ALWAYS">
-                                      <items>
-                                          <ScrollPane fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true">
-                                             <content>
-                                                      <VBox fx:id="gameBox" alignment="CENTER" focusTraversable="true" spacing="5.0">
+                                          <VBox fx:id="gameBox" alignment="CENTER" focusTraversable="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="5.0">
+                                       <padding>
+                                          <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                       </padding>
+                                       <children>
+                                          <StackPane fx:id="stackPane">
+                                             <VBox.margin>
+                                                <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                             </VBox.margin>
+                                             <children>
+                                                <Pane fx:id="boardPane">
                                                    <padding>
                                                       <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                                    </padding>
-                                                   <children>
-                                                      <StackPane fx:id="stackPane">
-                                                         <VBox.margin>
-                                                            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                                         </VBox.margin>
-                                                         <children>
-                                                            <Pane fx:id="boardPane">
-                                                               <padding>
-                                                                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                                               </padding>
-                                                            </Pane>
-                                                         </children>
-                                                      </StackPane>
-                                                   </children>
-                                                </VBox>
-                                             </content>
-                                          </ScrollPane>
-                                          <ScrollPane fitToHeight="true" fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" pannable="true">
-                                             <content>
-                                                <VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" spacing="2.0">
-                                                   <children>
-                                                      <TableView fx:id="recordsTable" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
-                                                        <columns>
-                                                          <TableColumn fx:id="stepColumn" editable="false" prefWidth="40.0" sortable="false" text="%Step" />
-                                                          <TableColumn fx:id="handColumn" editable="false" prefWidth="40.0" sortable="false" text="%Hand" />
-                                                            <TableColumn fx:id="nameColumn" editable="false" prefWidth="60.0" sortable="false" text="%Name" />
-                                                            <TableColumn fx:id="directionColumn" editable="false" prefWidth="53.77777016162872" sortable="false" text="%Direction" />
-                                                            <TableColumn fx:id="fromColumn" editable="false" prefWidth="50.0" sortable="false" text="%From" />
-                                                            <TableColumn fx:id="toColumn" editable="false" prefWidth="50.0" sortable="false" text="%To" />
-                                                        </columns>
-                                                      </TableView>
-                                                      <Label text="%DoubleClickRecordToBack" />
-                                                   </children>
-                                                </VBox>
-                                             </content>
-                                          </ScrollPane>
-                                      </items>
-                                    </SplitPane>
+                                                </Pane>
+                                             </children>
+                                          </StackPane>
+                                       </children>
+                                    </VBox>
                                  </children>
                               </VBox>
                            </content>

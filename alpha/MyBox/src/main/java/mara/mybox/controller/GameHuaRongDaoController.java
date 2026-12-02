@@ -36,6 +36,7 @@ import mara.mybox.data.GameHuaRongDaoPiece;
 import static mara.mybox.data.GameHuaRongDaoPiece.BOARD_INSET;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
+import mara.mybox.fxml.FxSingletonTask;
 import mara.mybox.fxml.FxTask;
 import mara.mybox.fxml.NodeTools;
 import mara.mybox.fxml.PopTools;
@@ -107,7 +108,8 @@ public class GameHuaRongDaoController extends BaseGameController {
             layoutSelector.getItems().clear();
             List<GameHuaRongDaoLayout> layouts = GameHuaRongDaoLayout.defaultLayouts();
             for (int i = 0; i < layouts.size(); i++) {
-                layoutSelector.getItems().add((i + 1) + "  " + layouts.get(i).getTitle());
+                layoutSelector.getItems().add((i + 1) + "  " + layouts.get(i).getTitle() + "    "
+                        + (layouts.get(i).getSteps() > 0 ? layouts.get(i).getSteps() : message("CanNotSolve")));
             }
 
             int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
@@ -292,11 +294,49 @@ public class GameHuaRongDaoController extends BaseGameController {
             super.afterSceneLoaded();
 
             resetGame();
+//            makeSolutions();
             return true;
         } catch (Exception e) {
             MyBoxLog.error(e);
             return false;
         }
+    }
+
+    public void makeSolutions() {
+        task = new FxSingletonTask<Void>(this) {
+            private File solutionFile, layoutFile;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    solutionFile = FileTmpTools.generateFile("xml");
+                    int[] steps = GameHuaRongDaoLayout.solveAllLayouts(this, solutionFile);
+                    if (steps == null) {
+                        return false;
+                    }
+                    layoutFile = FileTmpTools.generateFile("xml");
+                    GameHuaRongDaoLayout.writeLayoutsSteps(this, layoutFile, steps);
+                    return true;
+
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                if (solutionFile.exists()) {
+                    TextEditorController.open(solutionFile);
+                }
+                if (layoutFile.exists()) {
+                    TextEditorController.open(layoutFile);
+                }
+            }
+
+        };
+        start(task);
+
     }
 
     public void resetGame() {
@@ -564,7 +604,7 @@ public class GameHuaRongDaoController extends BaseGameController {
             newCol += addedCol;
         }
         if (newRow == selectedPiece.getCurrentRow() && newCol == selectedPiece.getCurrentCol()) {
-            return; // 不能移动
+            return;
         }
         moveTo(selectedPiece, newRow, newCol);
         if (layout.isWin()) {
@@ -605,17 +645,20 @@ public class GameHuaRongDaoController extends BaseGameController {
                 items.add(menu);
             }
 
-            menu = new MenuItem(message("FindSolutionForCurrentStatus"));
-            menu.setOnAction((ActionEvent menuItemEvent) -> {
-                GameHuaRongDaoPlayController.solve(this, true);
-            });
-            items.add(menu);
+            if (layout.getSteps() > 0) {
 
-            menu = new MenuItem(message("FindSolutionForLayout"));
-            menu.setOnAction((ActionEvent menuItemEvent) -> {
-                GameHuaRongDaoPlayController.solve(this, false);
-            });
-            items.add(menu);
+                menu = new MenuItem(message("FindSolutionForCurrentStatus"));
+                menu.setOnAction((ActionEvent menuItemEvent) -> {
+                    GameHuaRongDaoPlayController.solve(this, true);
+                });
+                items.add(menu);
+
+                menu = new MenuItem(message("FindSolutionForLayout"));
+                menu.setOnAction((ActionEvent menuItemEvent) -> {
+                    GameHuaRongDaoPlayController.solve(this, false);
+                });
+                items.add(menu);
+            }
 
             items.add(new SeparatorMenuItem());
 
