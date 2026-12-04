@@ -15,6 +15,7 @@ import javafx.fxml.FXML;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -30,6 +31,7 @@ import javafx.scene.transform.Transform;
 import javafx.util.Callback;
 import javafx.util.Duration;
 import mara.mybox.data.GameHuaRongDaoLayout;
+import static mara.mybox.data.GameHuaRongDaoLayout.CLASSIC;
 import static mara.mybox.data.GameHuaRongDaoLayout.COL;
 import static mara.mybox.data.GameHuaRongDaoLayout.ROW;
 import mara.mybox.data.GameHuaRongDaoPiece;
@@ -60,20 +62,28 @@ public class GameHuaRongDaoController extends BaseGameController {
     private GameHuaRongDaoPiece selectedPiece;
     private boolean isDragging;
     private double dragStartX, dragStartY;
-    private int originR, originC;
+    private int originR, originC, targetR, targetC;
     private String lastName;
     protected ObservableList<GameHuaRongDaoStep> stepRecords;
 
     @FXML
     protected StackPane stackPane;
     @FXML
-    protected TableView<GameHuaRongDaoStep> recordsTable;
+    protected TableView<GameHuaRongDaoLayout> classicTableView, customizedTableView;
+    @FXML
+    protected TableColumn<GameHuaRongDaoLayout, Integer> classicIdColumn, customIdColumn;
+    @FXML
+    protected TableColumn<GameHuaRongDaoLayout, String> classicNameColumn, customNameColumn;
+    @FXML
+    protected TableColumn<GameHuaRongDaoLayout, Integer> classsicStepsColumn, customStepColumn;
+    @FXML
+    protected TableView<GameHuaRongDaoStep> stepsTableView;
     @FXML
     protected TableColumn<GameHuaRongDaoStep, Integer> stepColumn, handColumn;
     @FXML
     protected TableColumn<GameHuaRongDaoStep, String> nameColumn, directionColumn, fromColumn, toColumn;
     @FXML
-    protected ComboBox<String> layoutSelector, sizeSelector;
+    protected ComboBox<String> sizeSelector;
     @FXML
     protected ControlColorSet caoCaoColorController, guanYuColorController, zhangFeiColorController,
             zhaoYunColorController, maChaoColorController, huangZhongColorController, soldierColorController;
@@ -90,48 +100,76 @@ public class GameHuaRongDaoController extends BaseGameController {
     public void initControls() {
         try {
             super.initControls();
-            initLayouts();
-            initRecords();
             initSize();
             initColors();
             initSound();
+            initSteps();
+            initClassicLayouts();
+            initCustomzedLayouts();
+
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
     }
 
-    protected void initLayouts() {
+    class StepsCell<GameHuaRongDaoLayout> extends TableCell<GameHuaRongDaoLayout, Integer>
+            implements
+            Callback<TableColumn<GameHuaRongDaoLayout, Integer>, TableCell<GameHuaRongDaoLayout, Integer>> {
+
+        @Override
+        public TableCell<GameHuaRongDaoLayout, Integer> call(TableColumn<GameHuaRongDaoLayout, Integer> param) {
+
+            TableCell<GameHuaRongDaoLayout, Integer> cell = new TableCell<GameHuaRongDaoLayout, Integer>() {
+                @Override
+                public void updateItem(Integer item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setGraphic(null);
+                    setStyle(null);
+                    setText(null);
+                    if (empty || item == null) {
+                        return;
+                    }
+                    if (item < 0) {
+                        setText(message("NoSolution"));
+                    } else if (item == 0) {
+                        setText("");
+                    } else {
+                        setText(item + "");
+                    }
+                }
+            };
+            return cell;
+        }
+    }
+
+    protected void initClassicLayouts() {
         try {
-            if (layoutSelector == null) {
+            if (classicTableView == null) {
                 return;
             }
-            layoutSelector.getItems().clear();
-            List<GameHuaRongDaoLayout> layouts = GameHuaRongDaoLayout.defaultLayouts();
-            for (int i = 0; i < layouts.size(); i++) {
-                layoutSelector.getItems().add((i + 1) + "  " + layouts.get(i).getTitle() + "    "
-                        + (layouts.get(i).getSteps() > 0 ? layouts.get(i).getSteps() : message("CanNotSolve")));
-            }
 
-            int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
-            if (layoutIndex < 0 || layoutIndex >= layouts.size()) {
-                layoutIndex = 0;
-            }
-            layout = layouts.get(layoutIndex);
-            pieces = layout.getPieces();
+            classicIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+            classicNameColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
+            classsicStepsColumn.setCellValueFactory(new PropertyValueFactory<>("steps"));
 
-            layoutSelector.getSelectionModel().select(layoutIndex);
+            classsicStepsColumn.setCellFactory(new StepsCell());
 
-            layoutSelector.getSelectionModel().selectedIndexProperty().addListener(new ChangeListener<Number>() {
+            classicTableView.getItems().clear();
+            classicTableView.getItems().setAll(GameHuaRongDaoLayout.classicLayouts());
+
+            classicTableView.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+            classicTableView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener() {
                 @Override
-                public void changed(ObservableValue sv, Number ov, Number nv) {
-                    try {
-                        int index = nv.intValue();
-                        UserConfig.setInt(baseName + "LayoutIndex", index);
-                        layout = GameHuaRongDaoLayout.layoutByIndex(index);
-                        pieces = layout.getPieces();
-                        resetGame();
-                    } catch (Exception e) {
+                public void changed(ObservableValue ov, Object t, Object t1) {
+                    GameHuaRongDaoLayout selected = classicTableView.getSelectionModel().getSelectedItem();
+                    if (selected == null) {
+                        return;
                     }
+                    UserConfig.setInt(baseName + "LayoutIndex", classicTableView.getItems().indexOf(selected));
+                    customizedTableView.getSelectionModel().clearSelection();
+                    layout = selected;
+                    pieces = layout.getPieces();
+                    resetGame();
                 }
             });
 
@@ -140,15 +178,57 @@ public class GameHuaRongDaoController extends BaseGameController {
         }
     }
 
-    protected void initRecords() {
+    protected void initCustomzedLayouts() {
         try {
-            recordsTable.setOnMouseClicked(new EventHandler<MouseEvent>() {
+            if (customizedTableView == null) {
+                return;
+            }
+            customIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+            customNameColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
+            customStepColumn.setCellValueFactory(new PropertyValueFactory<>("steps"));
+
+            customStepColumn.setCellFactory(new StepsCell());
+
+            customizedTableView.getItems().clear();
+            customizedTableView.getItems().setAll(GameHuaRongDaoLayout.customizedLayouts());
+
+            customizedTableView.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+            customizedTableView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener() {
+                @Override
+                public void changed(ObservableValue ov, Object t, Object t1) {
+                    GameHuaRongDaoLayout selected = customizedTableView.getSelectionModel().getSelectedItem();
+                    if (selected == null) {
+                        deleteButton.setDisable(true);
+                        editButton.setDisable(true);
+                        return;
+                    }
+                    UserConfig.setInt(baseName + "LayoutIndex", customizedTableView.getItems().indexOf(selected) + CLASSIC);
+                    classicTableView.getSelectionModel().clearSelection();
+                    layout = selected;
+                    pieces = layout.getPieces();
+                    resetGame();
+                    deleteButton.setDisable(false);
+                    editButton.setDisable(false);
+                }
+            });
+
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+    }
+
+    protected void initSteps() {
+        try {
+            if (stepsTableView == null) {
+                return;
+            }
+            stepsTableView.setOnMouseClicked(new EventHandler<MouseEvent>() {
                 @Override
                 public void handle(MouseEvent event) {
                     if (event.getClickCount() < 2) {
                         return;
                     }
-                    jumpTo(recordsTable.getSelectionModel().getSelectedIndex());
+                    jumpTo(stepsTableView.getSelectionModel().getSelectedIndex());
                 }
             });
 
@@ -184,7 +264,7 @@ public class GameHuaRongDaoController extends BaseGameController {
             });
 
             stepRecords = FXCollections.observableArrayList();
-            recordsTable.setItems(stepRecords);
+            stepsTableView.setItems(stepRecords);
 
         } catch (Exception e) {
             MyBoxLog.error(e);
@@ -193,6 +273,9 @@ public class GameHuaRongDaoController extends BaseGameController {
 
     protected void initSize() {
         try {
+            if (sizeSelector == null) {
+                return;
+            }
             cellSize = UserConfig.getInt(baseName + "CellSize", GameHuaRongDaoPiece.DEFAULT_CELL);
             cellSize = GameHuaRongDaoPiece.fixSize(cellSize);
 
@@ -220,62 +303,80 @@ public class GameHuaRongDaoController extends BaseGameController {
     @Override
     protected void initColors() {
         try {
-            caoCaoColorController.init(this, baseName + "CaoCaoColor", pieces[0].getDefaultColor());
+            if (caoCaoColorController == null) {
+                return;
+            }
+            GameHuaRongDaoPiece[] defaultPieces = GameHuaRongDaoPiece.defaultPieces();
+            caoCaoColorController.init(this, baseName + "CaoCaoColor", defaultPieces[0].getDefaultColor());
             caoCaoColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[0].setColor(caoCaoColorController.color());
+                    if (pieces != null) {
+                        pieces[0].setColor(caoCaoColorController.color());
+                    }
                 }
             });
 
-            guanYuColorController.init(this, baseName + "GuanYuColor", pieces[1].getDefaultColor());
+            guanYuColorController.init(this, baseName + "GuanYuColor", defaultPieces[1].getDefaultColor());
             guanYuColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[1].setColor(guanYuColorController.color());
+                    if (pieces != null) {
+                        pieces[1].setColor(guanYuColorController.color());
+                    }
                 }
             });
 
-            zhangFeiColorController.init(this, baseName + "ZhangFeiColor", pieces[2].getDefaultColor());
+            zhangFeiColorController.init(this, baseName + "ZhangFeiColor", defaultPieces[2].getDefaultColor());
             zhangFeiColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[2].setColor(zhangFeiColorController.color());
+                    if (pieces != null) {
+                        pieces[2].setColor(zhangFeiColorController.color());
+                    }
                 }
             });
 
-            zhaoYunColorController.init(this, baseName + "ZhaoYunColor", pieces[3].getDefaultColor());
+            zhaoYunColorController.init(this, baseName + "ZhaoYunColor", defaultPieces[3].getDefaultColor());
             zhaoYunColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[3].setColor(zhaoYunColorController.color());
+                    if (pieces != null) {
+                        pieces[3].setColor(zhaoYunColorController.color());
+                    }
                 }
             });
 
-            maChaoColorController.init(this, baseName + "MaChaoColor", pieces[4].getDefaultColor());
+            maChaoColorController.init(this, baseName + "MaChaoColor", defaultPieces[4].getDefaultColor());
             maChaoColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[4].setColor(maChaoColorController.color());
+                    if (pieces != null) {
+                        pieces[4].setColor(maChaoColorController.color());
+                    }
                 }
             });
 
-            huangZhongColorController.init(this, baseName + "HuangZhongColor", pieces[5].getDefaultColor());
+            huangZhongColorController.init(this, baseName + "HuangZhongColor", defaultPieces[5].getDefaultColor());
             huangZhongColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[5].setColor(huangZhongColorController.color());
+                    if (pieces != null) {
+                        pieces[5].setColor(huangZhongColorController.color());
+                    }
                 }
             });
 
-            soldierColorController.init(this, baseName + "SoldierColor", pieces[6].getDefaultColor());
+            soldierColorController.init(this, baseName + "SoldierColor", defaultPieces[6].getDefaultColor());
             soldierColorController.setNotify.addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue sv, Boolean ov, Boolean nv) {
-                    pieces[6].setColor(soldierColorController.color());
-                    pieces[7].setColor(soldierColorController.color());
-                    pieces[8].setColor(soldierColorController.color());
-                    pieces[9].setColor(soldierColorController.color());
+                    if (pieces != null) {
+                        pieces[6].setColor(soldierColorController.color());
+                        pieces[7].setColor(soldierColorController.color());
+                        pieces[8].setColor(soldierColorController.color());
+                        pieces[9].setColor(soldierColorController.color());
+                    }
                 }
             });
 
@@ -293,7 +394,23 @@ public class GameHuaRongDaoController extends BaseGameController {
         try {
             super.afterSceneLoaded();
 
-            resetGame();
+            if (classicTableView == null) {
+                return true;
+            }
+            int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
+            if (layoutIndex < 0) {
+                layoutIndex = 0;
+            }
+            CLASSIC = classicTableView.getItems().size();
+            if (layoutIndex < CLASSIC) {
+                classicTableView.getSelectionModel().select(layoutIndex);
+            } else if (layoutIndex < CLASSIC + customizedTableView.getItems().size()) {
+                customizedTableView.getSelectionModel().select(layoutIndex - CLASSIC);
+            } else {
+                layoutIndex = 0;
+                classicTableView.getSelectionModel().select(layoutIndex);
+            }
+
 //            makeSolutions();
             return true;
         } catch (Exception e) {
@@ -302,6 +419,7 @@ public class GameHuaRongDaoController extends BaseGameController {
         }
     }
 
+    // only for development
     public void makeSolutions() {
         task = new FxSingletonTask<Void>(this) {
             private File solutionFile, layoutFile;
@@ -348,7 +466,7 @@ public class GameHuaRongDaoController extends BaseGameController {
             layout.reset();
             gameBox.requestFocus();
             selectedPiece = null;
-            resetRecords();
+            resetSteps();
 
             refreshBoard();
         } catch (Exception e) {
@@ -361,7 +479,6 @@ public class GameHuaRongDaoController extends BaseGameController {
             double innerW = COL * cellSize;
             double innerH = ROW * cellSize;
             double gapExtra = 28;
-            // 棋子实际布局仍然使用 BOARD_INSET
             double totalW = innerW + BOARD_INSET * 2;
             double totalH = innerH + BOARD_INSET * 2 + gapExtra;
 
@@ -421,16 +538,18 @@ public class GameHuaRongDaoController extends BaseGameController {
 
     public void refreshBoard() {
         try {
-            pieces[0].setColor(caoCaoColorController.color());
-            pieces[1].setColor(guanYuColorController.color());
-            pieces[2].setColor(zhangFeiColorController.color());
-            pieces[3].setColor(zhaoYunColorController.color());
-            pieces[4].setColor(maChaoColorController.color());
-            pieces[5].setColor(huangZhongColorController.color());
-            pieces[6].setColor(soldierColorController.color());
-            pieces[7].setColor(soldierColorController.color());
-            pieces[8].setColor(soldierColorController.color());
-            pieces[9].setColor(soldierColorController.color());
+            if (caoCaoColorController != null) {
+                pieces[0].setColor(caoCaoColorController.color());
+                pieces[1].setColor(guanYuColorController.color());
+                pieces[2].setColor(zhangFeiColorController.color());
+                pieces[3].setColor(zhaoYunColorController.color());
+                pieces[4].setColor(maChaoColorController.color());
+                pieces[5].setColor(huangZhongColorController.color());
+                pieces[6].setColor(soldierColorController.color());
+                pieces[7].setColor(soldierColorController.color());
+                pieces[8].setColor(soldierColorController.color());
+                pieces[9].setColor(soldierColorController.color());
+            }
 
             drawPieces();
 
@@ -468,52 +587,41 @@ public class GameHuaRongDaoController extends BaseGameController {
                     isDragging = false;
                     double deltaX = e.getSceneX() - dragStartX;
                     double deltaY = e.getSceneY() - dragStartY;
+                    final double MIN_OFFSET = 2;
 
-                    int stepR = 0, stepC = 0;
-                    final double MIN_OFFSET = 8;
-                    int[] dest = new int[]{originR, originC};
+                    int stepR, stepC;
+                    targetR = originR;
+                    targetC = originC;
 
-                    if (Math.abs(deltaX) > MIN_OFFSET || Math.abs(deltaY) > MIN_OFFSET) {
-                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                            stepC = deltaX > 0 ? 1 : -1;
-                            double wantCells = Math.abs(deltaX) / cellSize;
-                            int wantSteps = (int) Math.round(wantCells);
-
-                            int testC = originC;
-                            int testR = originR;
-                            for (int i = 0; i < wantSteps; i++) {
-                                int nextC = testC + stepC;
-                                if (canMove(piece, testR, nextC)) {
-                                    testC = nextC;
-                                } else {
-                                    break;
-                                }
+                    if (Math.abs(deltaX) > MIN_OFFSET && Math.abs(deltaX) > Math.abs(deltaY)) {
+                        stepC = deltaX > 0 ? 1 : -1;
+                        int wantSteps = (int) Math.round(Math.abs(deltaX) / cellSize);
+                        for (int i = 0; i < wantSteps; i++) {
+                            int nextC = targetC + stepC;
+                            if (canMove(piece, targetR, nextC)) {
+                                targetC = nextC;
+                            } else {
+                                break;
                             }
-                            dest[1] = testC;
-
-                        } else {
-                            stepR = deltaY > 0 ? 1 : -1;
-                            double wantCells = Math.abs(deltaY) / cellSize;
-                            int wantSteps = (int) Math.round(wantCells);
-
-                            int testR = originR;
-                            int testC = originC;
-                            for (int i = 0; i < wantSteps; i++) {
-                                int nextR = testR + stepR;
-                                if (canMove(piece, nextR, testC)) {
-                                    testR = nextR;
-                                } else {
-                                    break;
-                                }
-                            }
-                            dest[0] = testR;
                         }
-                    }
-                    int finalR = dest[0];
-                    int finalC = dest[1];
 
-                    double targetLayoutX = finalC * cellSize + GameHuaRongDaoPiece.BOARD_INSET;
-                    double targetLayoutY = finalR * cellSize + BOARD_INSET;
+                    } else if (Math.abs(deltaY) > MIN_OFFSET && Math.abs(deltaY) > Math.abs(deltaX)) {
+                        stepR = deltaY > 0 ? 1 : -1;
+                        int wantSteps = (int) Math.round(Math.abs(deltaY) / cellSize);
+                        for (int i = 0; i < wantSteps; i++) {
+                            int nextR = targetR + stepR;
+                            if (canMove(piece, nextR, targetC)) {
+                                targetR = nextR;
+                            } else {
+                                break;
+                            }
+                        }
+                    } else {
+                        return;
+                    }
+
+                    double targetLayoutX = targetC * cellSize + GameHuaRongDaoPiece.BOARD_INSET;
+                    double targetLayoutY = targetR * cellSize + BOARD_INSET;
                     double baseLayoutX = originC * cellSize + BOARD_INSET;
                     double baseLayoutY = originR * cellSize + BOARD_INSET;
 
@@ -528,22 +636,19 @@ public class GameHuaRongDaoController extends BaseGameController {
                         pane.setLayoutX(targetLayoutX);
                         pane.setLayoutY(targetLayoutY);
 
-                        if (finalR != originR || finalC != originC) {
+                        if (targetR != originR || targetC != originC) {
                             int r = originR;
                             int c = originC;
-                            int dr = Integer.compare(finalR, originR);
-                            int dc = Integer.compare(finalC, originC);
-                            while (r != finalR || c != finalC) {
+                            int dr = Integer.compare(targetR, originR);
+                            int dc = Integer.compare(targetC, originC);
+                            while (r != targetR || c != targetC) {
                                 int nr = r + dr;
                                 int nc = c + dc;
                                 moveTo(piece, nr, nc);
                                 r = nr;
                                 c = nc;
                             }
-                            if (layout.isWin()) {
-                                popInformation(message("Congratulations"));
-                                playSound();
-                            }
+                            checkWin();
                         }
                     });
                     tt.play();
@@ -607,6 +712,10 @@ public class GameHuaRongDaoController extends BaseGameController {
             return;
         }
         moveTo(selectedPiece, newRow, newCol);
+        checkWin();
+    }
+
+    public void checkWin() {
         if (layout.isWin()) {
             popInformation(message("Congratulations"));
             playSound();
@@ -801,59 +910,104 @@ public class GameHuaRongDaoController extends BaseGameController {
     }
 
     /*
-        records
+        steps
      */
-    public void resetRecords() {
-        stepRecords.clear();
-        stepCount = 0;
-        handCount = 0;
-        lastName = null;
+    public void resetSteps() {
+        try {
+            if (stepRecords == null) {
+                return;
+            }
+            stepRecords.clear();
+            stepCount = 0;
+            handCount = 0;
+            lastName = null;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
     }
 
     public void recordStep(GameHuaRongDaoPiece p, int newRow, int newCol) {
-        if (p == null) {
-            return;
-        }
-        stepCount++;
-        String name = p.getName();
-        if (!name.equals(lastName)) {
-            handCount++;
-        }
-        stepRecords.add(p.stepRecord(stepCount, handCount, newRow, newCol));
-        recordsTable.scrollTo(Math.max(0, stepCount - 5));
-        lastName = name;
-    }
-
-    public void jumpTo(int index) {
-        int size = index + 1;
-        if (stepRecords.isEmpty() || size >= stepRecords.size()) {
-            return;
-        }
-        if (!PopTools.askSure(getTitle(), message("SureBackAndClearSteps"))) {
-            return;
-        }
-        while (stepRecords.size() > size) {
-            stepRecords.removeLast();
-        }
-        for (GameHuaRongDaoPiece piece : pieces) {
-            piece.reset();
-        }
-
-        stepCount = stepRecords.size();
-        handCount = 0;
-        lastName = null;
-        for (int i = 0; i < stepRecords.size(); i++) {
-            GameHuaRongDaoStep record = stepRecords.get(i);
-            GameHuaRongDaoPiece piece = pieces[record.getPieceId()];
-            piece.moveTo(record.getToRow(), record.getToCol());
-            String name = piece.getName();
+        try {
+            if (p == null || stepsTableView == null) {
+                return;
+            }
+            stepCount++;
+            String name = p.getName();
             if (!name.equals(lastName)) {
                 handCount++;
             }
+            stepRecords.add(p.stepRecord(stepCount, handCount, newRow, newCol));
+            stepsTableView.scrollTo(Math.max(0, stepCount - 5));
             lastName = name;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
         }
+    }
 
-        refreshBoard();
+    public void jumpTo(int index) {
+        try {
+            if (stepRecords == null) {
+                return;
+            }
+            int size = index + 1;
+            if (stepRecords.isEmpty() || size >= stepRecords.size()) {
+                return;
+            }
+            if (!PopTools.askSure(getTitle(), message("SureBackAndClearSteps"))) {
+                return;
+            }
+            while (stepRecords.size() > size) {
+                stepRecords.removeLast();
+            }
+            for (GameHuaRongDaoPiece piece : pieces) {
+                piece.reset();
+            }
+
+            stepCount = stepRecords.size();
+            handCount = 0;
+            lastName = null;
+            for (int i = 0; i < stepRecords.size(); i++) {
+                GameHuaRongDaoStep record = stepRecords.get(i);
+                GameHuaRongDaoPiece piece = pieces[record.getPieceId()];
+                piece.moveTo(record.getToRow(), record.getToCol());
+                String name = piece.getName();
+                if (!name.equals(lastName)) {
+                    handCount++;
+                }
+                lastName = name;
+            }
+
+            refreshBoard();
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+    }
+
+    /*
+        customized
+     */
+    @FXML
+    @Override
+    public void deleteAction() {
+        if (!PopTools.askSure(getTitle(), message("SureDelete"))) {
+            return;
+        }
+        GameHuaRongDaoLayout selected = customizedTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            return;
+        }
+        customizedTableView.getItems().remove(selected);
+        customizedTableView.getSelectionModel().clearSelection();
+    }
+
+    @FXML
+    @Override
+    public void editAction() {
+        GameHuaRongDaoLayout selected = customizedTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            return;
+        }
+        GameHuaRongDaoEditController.edit(this, selected);
     }
 
 }

@@ -219,7 +219,6 @@ public class GameEliminationController extends BaseGameController {
     public void setControlsStyle() {
         try {
             super.setControlsStyle();
-            NodeStyleTools.setTooltip(createButton, message("NewGame") + "\nn / Ctrl+n");
             NodeStyleTools.setTooltip(helpMeButton, message("HelpMeFindExchange") + "\nh / Ctrl+h");
             NodeStyleTools.setTooltip(catButton, message("AutoPlayGame") + "\np / Ctrl+p");
         } catch (Exception e) {
@@ -693,7 +692,7 @@ public class GameEliminationController extends BaseGameController {
 
     @FXML
     @Override
-    public void createAction() {
+    public void recoverAction() {
         if (isSettingValues) {
             return;
         }
@@ -1450,8 +1449,8 @@ public class GameEliminationController extends BaseGameController {
                 case "H":
                     helpMeAction();
                     return true;
-                case "N":
-                    createAction();
+                case "R":
+                    recoverAction();
                     return true;
                 case "P":
                     setAutoplay();

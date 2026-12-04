@@ -26,6 +26,7 @@ import mara.mybox.fxml.FxFileTools;
 import mara.mybox.fxml.FxTask;
 import mara.mybox.image.file.ImageFileWriters;
 import mara.mybox.tools.FileNameTools;
+import mara.mybox.value.AppPaths;
 import mara.mybox.value.Languages;
 import static mara.mybox.value.Languages.message;
 import org.w3c.dom.Document;
@@ -43,6 +44,7 @@ public class GameHuaRongDaoLayout {
 
     public static final int ROW = 5, COL = 4;
     public static final int WIN_ROW = 3, WIN_COL = 1;
+    public static int CLASSIC = 48;
 
     private int id, steps;
     private String title, zName, eName;
@@ -71,6 +73,10 @@ public class GameHuaRongDaoLayout {
         }
         GameHuaRongDaoPiece cao = pieces[0];
         return cao.getCurrentRow() == WIN_ROW && cao.getCurrentCol() == WIN_COL;
+    }
+
+    public boolean isCustomzied() {
+        return id > CLASSIC;
     }
 
     @Override
@@ -217,14 +223,29 @@ public class GameHuaRongDaoLayout {
     /*
         static
      */
-    public static File layoutsFile() {
+    public static File classicLayoutsFile() {
         return FxFileTools.getInternalFile("/data/examples/GameHuaRongDaoLayouts.xml",
                 "data", "GameHuaRongDaoLayouts.xml");
     }
 
+    public static File customizedLayoutsFile() {
+        return new File(AppPaths.getManagedPath() + File.separator
+                + "GameHuaRongDaoCustomizedLayouts.xml");
+    }
+
+    public static File classicSolutionsFile() {
+        return FxFileTools.getInternalFile("/data/examples/GameHuaRongDaoSolutions.xml",
+                "data", "GameHuaRongDaoSolutions.xml");
+    }
+
+    public static File customizedSolutionsFile() {
+        return new File(AppPaths.getManagedPath() + File.separator
+                + "GameHuaRongDaoCustomizedSolutions.xml");
+    }
+
     public static GameHuaRongDaoLayout layoutByIndex(int index) {
         GameHuaRongDaoLayout result = null;
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(classicLayoutsFile()))) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(inputStream);
@@ -241,7 +262,7 @@ public class GameHuaRongDaoLayout {
     }
 
     public static GameHuaRongDaoLayout layoutById(int layoutId) {
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(classicLayoutsFile()))) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(inputStream);
@@ -267,9 +288,32 @@ public class GameHuaRongDaoLayout {
         }
     }
 
-    public static List<GameHuaRongDaoLayout> defaultLayouts() {
+    public static List<GameHuaRongDaoLayout> classicLayouts() {
         List<GameHuaRongDaoLayout> layouts = new ArrayList<>();
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(layoutsFile()))) {
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(classicLayoutsFile()))) {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(inputStream);
+            doc.getDocumentElement().normalize();
+
+            NodeList layoutNodes = doc.getElementsByTagName("Layout");
+            GameHuaRongDaoPiece[] defaultPieces = defaultPieces();
+            for (int i = 0; i < layoutNodes.getLength(); i++) {
+                Element layoutElem = (Element) layoutNodes.item(i);
+                GameHuaRongDaoLayout layout = parseLayout(defaultPieces, layoutElem);
+                if (layout != null) {
+                    layouts.add(layout);
+                }
+            }
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+        }
+        return layouts;
+    }
+
+    public static List<GameHuaRongDaoLayout> customizedLayouts() {
+        List<GameHuaRongDaoLayout> layouts = new ArrayList<>();
+        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(customizedLayoutsFile()))) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(inputStream);
@@ -435,7 +479,7 @@ public class GameHuaRongDaoLayout {
     }
 
     public static int[] solveAllLayouts(FxTask task, File file) {
-        List<GameHuaRongDaoLayout> allLayouts = defaultLayouts();
+        List<GameHuaRongDaoLayout> allLayouts = classicLayouts();
         if (allLayouts == null || allLayouts.isEmpty() || file == null) {
             return null;
         }
@@ -470,13 +514,8 @@ public class GameHuaRongDaoLayout {
         }
     }
 
-    public static File solutionsFile() {
-        return FxFileTools.getInternalFile("/data/examples/GameHuaRongDaoSolutions.xml",
-                "data", "GameHuaRongDaoSolutions.xml");
-    }
-
     public static List<int[]> getSolution(FxTask task, int layoutId) {
-        try (FileInputStream fis = new FileInputStream(solutionsFile())) {
+        try (FileInputStream fis = new FileInputStream(classicSolutionsFile())) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(fis);
@@ -514,7 +553,7 @@ public class GameHuaRongDaoLayout {
     }
 
     public static boolean writeLayoutsSteps(FxTask task, File file, int[] steps) {
-        List<GameHuaRongDaoLayout> allLayouts = defaultLayouts();
+        List<GameHuaRongDaoLayout> allLayouts = classicLayouts();
         if (allLayouts == null || allLayouts.isEmpty() || file == null || steps == null) {
             return false;
         }

@@ -58,7 +58,7 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
     @Override
     public void initControls() {
         try {
-            initRecords();
+            initSteps();
 
             interval = UserConfig.getInt(baseName + "Interval", 1000);
             if (interval < 1) {
@@ -234,8 +234,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             layout.reset();
             drawPieces();
             playIndex = 0;
-            recordsTable.scrollTo(0);
-            recordsTable.getSelectionModel().clearSelection();
+            stepsTableView.scrollTo(0);
+            stepsTableView.getSelectionModel().clearSelection();
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
@@ -269,8 +269,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                     piece.moveTo(step.getToRow(), step.getToCol());
                     piece.snapToGrid();
                     playIndex++;
-                    recordsTable.scrollTo(Math.max(0, playIndex - 5));
-                    recordsTable.getSelectionModel().select(playIndex);
+                    stepsTableView.scrollTo(Math.max(0, playIndex - 5));
+                    stepsTableView.getSelectionModel().select(playIndex);
                 });
                 Platform.requestNextPulse();
             }
@@ -307,8 +307,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             piece.snapToGrid();
         }
         playIndex = index;
-        recordsTable.scrollTo(Math.max(0, playIndex - 5));
-        recordsTable.getSelectionModel().select(playIndex);
+        stepsTableView.scrollTo(Math.max(0, playIndex - 5));
+        stepsTableView.getSelectionModel().select(playIndex);
     }
 
     @FXML

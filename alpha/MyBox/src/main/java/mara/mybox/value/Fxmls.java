@@ -454,6 +454,7 @@ public class Fxmls {
     public static final String GameSnakeFxml = "/fxml/GameSnake.fxml";
     public static final String GameHuaRongDaoFxml = "/fxml/GameHuaRongDao.fxml";
     public static final String GameHuaRongDaoPlayFxml = "/fxml/GameHuaRongDaoPlay.fxml";
+    public static final String GameHuaRongDaoEditFxml = "/fxml/GameHuaRongDaoEdit.fxml";
 
     /*
         network

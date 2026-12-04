@@ -631,6 +631,15 @@ public class HelpTools {
             s.append("    <H3>").append(message(lang, "GameMine")).append("</H3>\n");
             s.append(HtmlWriteTools.codeToHtml(message(lang, "GameMineTips"))).append("\n");
 
+            s.append("    <H3>").append(message(lang, "GameTetris")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "GameTetrisTips"))).append("\n");
+
+            s.append("    <H3>").append(message(lang, "GameSnake")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "GameSnakeTips"))).append("\n");
+
+            s.append("    <H3>").append(message(lang, "GameHuaRongDao")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "GameHuaRongDaoTips"))).append("\n");
+
             s.append("\n");
 
             s.append("<H1>").append(message(lang, "Others")).append("</H1>\n");

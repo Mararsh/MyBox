@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <HuaRongDaoLayouts>
+    <!-- Huarong Dao 48 layouts, classic public puzzle collection -->
     <Layout id="1" steps="47">
         <NameCn>捷足先登</NameCn>
         <NameEn>FirstToReach</NameEn>
@@ -752,7 +753,7 @@
             <Piece id="9" width="1" height="1" row="1" col="3" />
         </Pieces>
     </Layout>
-    <Layout id="48" steps="0">
+    <Layout id="48" steps="-1">
         <NameCn>走投无路</NameCn>
         <NameEn>Cornered</NameEn>
         <Pieces>

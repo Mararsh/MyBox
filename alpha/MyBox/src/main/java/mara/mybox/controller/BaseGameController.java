@@ -11,6 +11,7 @@ import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
@@ -63,13 +64,18 @@ public class BaseGameController extends BaseWebViewController {
     protected CheckBox scoreCheck;
     @FXML
     protected ControlColorSet bgColorController, gridColorController;
+    @FXML
+    protected Button resetButton;
 
     @Override
     public void setControlsStyle() {
         try {
             super.setControlsStyle();
-            if (createButton != null) {
-                NodeStyleTools.setTooltip(createButton, message("NewGame") + "\nn / Ctrl+n");
+            if (resetButton != null) {
+                NodeStyleTools.setTooltip(resetButton, message("Reset") + "\nr / Ctrl+r / Alt+r");
+            }
+            if (startButton != null) {
+                StyleTools.setIconTooltips(startButton, "iconStart.png", message("Start") + "\ne / F1 / Ctrl+e / Alt+e");
             }
 
         } catch (Exception e) {
@@ -246,11 +252,13 @@ public class BaseGameController extends BaseWebViewController {
         if (timer != null) {
             timer.cancel();
         }
-        Platform.runLater(() -> {
-            StyleTools.setNameIcon(startButton, message("Pause"), "iconPause.png");
-            startButton.applyCss();
-        });
-        Platform.requestNextPulse();
+        if (startButton != null) {
+            Platform.runLater(() -> {
+                StyleTools.setIconTooltips(startButton, "iconPause.png", message("Pause") + "\ne / F1 / Ctrl+e / Alt+e");
+                startButton.applyCss();
+            });
+            Platform.requestNextPulse();
+        }
         gameOver = false;
         paused = false;
     }
@@ -263,12 +271,14 @@ public class BaseGameController extends BaseWebViewController {
             timer.cancel();
             timer = null;
         }
-        Platform.runLater(() -> {
-            StyleTools.setNameIcon(startButton, message("Start"), "iconStart.png");
-            startButton.applyCss();
-            popText(Color.ORANGE, message("Paused"));
-        });
-        Platform.requestNextPulse();
+        if (startButton != null) {
+            Platform.runLater(() -> {
+                StyleTools.setIconTooltips(startButton, "iconStart.png", message("Pause") + "\ne / F1 / Ctrl+e / Alt+e");
+                startButton.applyCss();
+                popText(Color.ORANGE, message("Paused"));
+            });
+            Platform.requestNextPulse();
+        }
         paused = true;
     }
 
@@ -276,11 +286,13 @@ public class BaseGameController extends BaseWebViewController {
         if (gameOver) {
             return;
         }
-        Platform.runLater(() -> {
-            StyleTools.setNameIcon(startButton, message("Pause"), "iconPause.png");
-            startButton.applyCss();
-        });
-        Platform.requestNextPulse();
+        if (startButton != null) {
+            Platform.runLater(() -> {
+                StyleTools.setIconTooltips(startButton, "iconPause.png", message("Pause") + "\ne / F1 / Ctrl+e / Alt+e");
+                startButton.applyCss();
+            });
+            Platform.requestNextPulse();
+        }
         paused = false;
         restartTimer();
     }
@@ -290,11 +302,13 @@ public class BaseGameController extends BaseWebViewController {
             timer.cancel();
             timer = null;
         }
-        Platform.runLater(() -> {
-            StyleTools.setNameIcon(startButton, message("Start"), "iconStart.png");
-            startButton.applyCss();
-        });
-        Platform.requestNextPulse();
+        if (startButton != null) {
+            Platform.runLater(() -> {
+                StyleTools.setIconTooltips(startButton, "iconStart.png", message("Pause") + "\ne / F1 / Ctrl+e / Alt+e");
+                startButton.applyCss();
+            });
+            Platform.requestNextPulse();
+        }
         gameOver = true;
         paused = false;
     }
@@ -316,23 +330,17 @@ public class BaseGameController extends BaseWebViewController {
 
     @FXML
     @Override
-    public void createAction() {
-        startGame();
-    }
-
-    @FXML
-    @Override
     public void recoverAction() {
         startGame();
     }
 
     @Override
-    public boolean controlAltN() {
-        if (targetIsTextInput()) {
-            return false;
+    public boolean controlAltR() {
+        if (resetButton != null) {
+            recoverAction();
+            return true;
         }
-        createAction();
-        return true;
+        return super.controlAltR();
     }
 
     public void playSound() {

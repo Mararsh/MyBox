@@ -30,7 +30,6 @@ import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.LocateTools;
 import mara.mybox.fxml.SoundTools;
 import mara.mybox.fxml.WindowTools;
-import mara.mybox.fxml.style.NodeStyleTools;
 import mara.mybox.value.AppVariables;
 import mara.mybox.value.Fxmls;
 import static mara.mybox.value.Languages.message;
@@ -415,17 +414,6 @@ public class GameTetrisController extends BaseGameController {
             UserConfig.setString(baseName + "Color" + index, (shapeColors[index]).toString());
         } catch (Exception e) {
             MyBoxLog.error(e);
-        }
-    }
-
-    @Override
-    public void setControlsStyle() {
-        try {
-            super.setControlsStyle();
-            NodeStyleTools.setTooltip(createButton, message("NewGame") + "\nn / Ctrl+n");
-
-        } catch (Exception e) {
-            MyBoxLog.debug(e);
         }
     }
 

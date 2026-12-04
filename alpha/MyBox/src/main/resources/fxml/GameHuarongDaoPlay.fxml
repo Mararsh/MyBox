@@ -102,7 +102,7 @@ License:    Apache License Version 2.0
                      <content>
                         <VBox>
                            <children>
-                              <TableView fx:id="recordsTable" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
+                              <TableView fx:id="stepsTableView" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
                                  <columns>
                                     <TableColumn fx:id="stepColumn" editable="false" prefWidth="40.0" sortable="false" text="%Step" />
                                     <TableColumn fx:id="handColumn" editable="false" prefWidth="40.0" sortable="false" text="%Hand" />
