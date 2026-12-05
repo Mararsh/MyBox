@@ -1,15 +1,17 @@
 package mara.mybox.controller;
 
+import java.util.ArrayList;
+import java.util.List;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import mara.mybox.data.GameHuaRongDaoLayout;
-import static mara.mybox.data.GameHuaRongDaoLayout.COL;
-import static mara.mybox.data.GameHuaRongDaoLayout.ROW;
 import mara.mybox.data.GameHuaRongDaoPiece;
+import static mara.mybox.data.GameHuaRongDaoPiece.isOutOfBoard;
 import mara.mybox.dev.MyBoxLog;
+import mara.mybox.fxml.FxSingletonTask;
 import mara.mybox.fxml.WindowTools;
 import mara.mybox.value.Fxmls;
 import static mara.mybox.value.Languages.message;
@@ -121,6 +123,8 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
             maCheck.setSelected(pieces[4].getWidth() == 1);
             huangCheck.setSelected(pieces[5].getWidth() == 1);
 
+            stackPane.requestFocus();
+
         } catch (Exception e) {
             MyBoxLog.error(e);
         }
@@ -132,10 +136,77 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
 
     @Override
     public boolean canMove(GameHuaRongDaoPiece p, int newRow, int newCol) {
-        int pHeight = p.getHeight();
-        int pWidth = p.getWidth();
-        return newRow >= 0 && newCol >= 0 && newRow + pHeight <= ROW && newCol + pWidth <= COL;
+        return !isOutOfBoard(p.getWidth(), p.getHeight(), newRow, newCol);
     }
+
+    @FXML
+    @Override
+    public void saveAction() {
+        if (layout == null || !layout.isValid()) {
+            popError("Invalid");
+            return;
+        }
+        String title = titleInput.getText();
+        if (title == null || title.isBlank()) {
+            popError(message("InvalidParameter") + ": " + message("Title"));
+            titleInput.requestFocus();
+            return;
+        }
+        task = new FxSingletonTask<Void>(this) {
+            private List<GameHuaRongDaoLayout> layouts;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    layouts = GameHuaRongDaoLayout.customizedLayouts();
+                    if (layouts == null) {
+                        layouts = new ArrayList<>();
+                    }
+                    String name = title.trim();
+                    layout.setTitle(name).seteName(name).setzName(name);
+                    int id = layout.getId(), index = -1;
+                    if (id > 0) {
+                        for (int i = 0; i < layouts.size(); i++) {
+                            GameHuaRongDaoLayout a = layouts.get(i);
+                            if (a.getId() == id) {
+                                index = i;
+                                break;
+                            }
+                        }
+                    }
+                    if (index < 0) {
+                        layout.setId(GameHuaRongDaoLayout.newCustomizedLayoutIndex());
+                        layouts.add(layout);
+                    } else {
+                        layouts.set(index, layout);
+                    }
+
+                    GameHuaRongDaoLayout.exportLayouts(this,
+                            GameHuaRongDaoLayout.customizedLayoutsFile(), layouts, null);
+
+                    return true;
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                if (gameController == null) {
+                    return;
+                }
+                gameController.customizedTableView.getItems().setAll(layouts);
+                gameController.customizedTableView.refresh();
+                gameController.customizedTableView.scrollTo(layout);
+                gameController.popInformation(message("Saved"));
+                closeStage();
+            }
+
+        };
+        start(task);
+    }
+
 
     /*
         static

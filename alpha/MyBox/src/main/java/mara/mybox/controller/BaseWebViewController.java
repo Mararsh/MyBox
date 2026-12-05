@@ -341,6 +341,7 @@ public class BaseWebViewController extends BaseFileController {
     @Override
     public void cancelAction() {
         if (webViewController == null) {
+            super.cancelAction();
             return;
         }
         webViewController.cancelAction();

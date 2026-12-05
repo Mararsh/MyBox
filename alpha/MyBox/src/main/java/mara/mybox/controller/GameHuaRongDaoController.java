@@ -34,8 +34,11 @@ import mara.mybox.data.GameHuaRongDaoLayout;
 import static mara.mybox.data.GameHuaRongDaoLayout.CLASSIC;
 import static mara.mybox.data.GameHuaRongDaoLayout.COL;
 import static mara.mybox.data.GameHuaRongDaoLayout.ROW;
+import static mara.mybox.data.GameHuaRongDaoLayout.classicLayouts;
 import mara.mybox.data.GameHuaRongDaoPiece;
 import static mara.mybox.data.GameHuaRongDaoPiece.BOARD_INSET;
+import static mara.mybox.data.GameHuaRongDaoPiece.isOutOfBoard;
+import static mara.mybox.data.GameHuaRongDaoPiece.isOverlap;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.FxSingletonTask;
@@ -433,7 +436,7 @@ public class GameHuaRongDaoController extends BaseGameController {
                         return false;
                     }
                     layoutFile = FileTmpTools.generateFile("xml");
-                    GameHuaRongDaoLayout.writeLayoutsSteps(this, layoutFile, steps);
+                    GameHuaRongDaoLayout.exportLayouts(this, layoutFile, classicLayouts(), steps);
                     return true;
 
                 } catch (Exception e) {
@@ -454,7 +457,6 @@ public class GameHuaRongDaoController extends BaseGameController {
 
         };
         start(task);
-
     }
 
     public void resetGame() {
@@ -675,23 +677,16 @@ public class GameHuaRongDaoController extends BaseGameController {
     public boolean canMove(GameHuaRongDaoPiece p, int newRow, int newCol) {
         int pHeight = p.getHeight();
         int pWidth = p.getWidth();
-        if (newRow < 0 || newCol < 0 || newRow + pHeight > ROW || newCol + pWidth > COL) {
+        if (isOutOfBoard(pWidth, pHeight, newRow, newCol)) {
             return false;
         }
         for (GameHuaRongDaoPiece other : pieces) {
             if (other.getId() == p.getId()) {
                 continue;
             }
-            int oRow = other.getCurrentRow();
-            int oCol = other.getCurrentCol();
-            int oH = other.getHeight();
-            int oW = other.getWidth();
-            boolean noOverlap
-                    = (newRow + pHeight <= oRow)
-                    || (oRow + oH <= newRow)
-                    || (newCol + pWidth <= oCol)
-                    || (oCol + oW <= newCol);
-            if (!noOverlap) {
+            boolean overlap = isOverlap(pWidth, pHeight, newRow, newCol,
+                    other.getWidth(), other.getHeight(), other.getCurrentRow(), other.getCurrentCol());
+            if (overlap) {
                 return false;
             }
         }
@@ -988,6 +983,19 @@ public class GameHuaRongDaoController extends BaseGameController {
      */
     @FXML
     @Override
+    public void createAction() {
+        GameHuaRongDaoLayout newLayout;
+        if (layout == null) {
+            newLayout = new GameHuaRongDaoLayout(message("New"));
+        } else {
+            newLayout = layout.currentStatus()
+                    .setTitle(message("Copy") + "-" + message("CurrentStatus") + "-" + layout.getTitle());
+        }
+        GameHuaRongDaoEditController.edit(this, newLayout.setId(-1));
+    }
+
+    @FXML
+    @Override
     public void deleteAction() {
         if (!PopTools.askSure(getTitle(), message("SureDelete"))) {
             return;
@@ -996,8 +1004,45 @@ public class GameHuaRongDaoController extends BaseGameController {
         if (selected == null) {
             return;
         }
-        customizedTableView.getItems().remove(selected);
-        customizedTableView.getSelectionModel().clearSelection();
+
+        task = new FxSingletonTask<Void>(this) {
+            private List<GameHuaRongDaoLayout> layouts;
+
+            @Override
+            protected boolean handle() {
+                try {
+                    layouts = GameHuaRongDaoLayout.customizedLayouts();
+                    int id = layout.getId(), index = -1;
+                    for (int i = 0; i < layouts.size(); i++) {
+                        GameHuaRongDaoLayout a = layouts.get(i);
+                        if (a.getId() == id) {
+                            index = i;
+                            break;
+                        }
+                    }
+                    if (index < 0) {
+                        return false;
+                    }
+                    layouts.remove(index);
+                    GameHuaRongDaoLayout.exportLayouts(this,
+                            GameHuaRongDaoLayout.customizedLayoutsFile(), layouts, null);
+                    return true;
+                } catch (Exception e) {
+                    error = e.toString();
+                    return false;
+                }
+            }
+
+            @Override
+            protected void whenSucceeded() {
+                customizedTableView.getItems().remove(selected);
+                customizedTableView.refresh();
+                customizedTableView.getSelectionModel().clearSelection();
+                classicTableView.getSelectionModel().select(0);
+            }
+
+        };
+        start(task);
     }
 
     @FXML

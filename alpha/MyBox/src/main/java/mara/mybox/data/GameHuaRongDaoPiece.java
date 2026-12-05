@@ -5,6 +5,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
+import static mara.mybox.data.GameHuaRongDaoLayout.COL;
+import static mara.mybox.data.GameHuaRongDaoLayout.ROW;
 import mara.mybox.value.Languages;
 import static mara.mybox.value.Languages.message;
 
@@ -167,6 +169,10 @@ public class GameHuaRongDaoPiece {
         return name;
     }
 
+    public boolean isOutOfBoard() {
+        return isOutOfBoard(width, height, currentRow, currentCol);
+    }
+
     /*
         static
      */
@@ -203,6 +209,26 @@ public class GameHuaRongDaoPiece {
             return message("MoveRight");
         }
         return message("Unknown");
+    }
+
+    public static boolean isOverlap(GameHuaRongDaoPiece piece1, GameHuaRongDaoPiece piece2) {
+        if (piece1 == null || piece2 == null) {
+            return false;
+        }
+        return isOverlap(piece1.getWidth(), piece1.getHeight(), piece1.getCurrentRow(), piece1.getCurrentCol(),
+                piece2.getWidth(), piece2.getHeight(), piece2.getCurrentRow(), piece2.getCurrentCol());
+    }
+
+    public static boolean isOverlap(int w1, int h1, int r1, int c1, int w2, int h2, int r2, int c2) {
+        return r1 + h1 > r2 && r2 + h2 > r1 && c1 + w1 > c2 && c2 + w2 > c1;
+    }
+
+    public static boolean isOutOfBoard(GameHuaRongDaoPiece p) {
+        return isOutOfBoard(p.getWidth(), p.getHeight(), p.getCurrentRow(), p.getCurrentCol());
+    }
+
+    public static boolean isOutOfBoard(int w, int h, int r, int c) {
+        return r < 0 || c < 0 || r + h > ROW || c + w > COL;
     }
 
     /*
