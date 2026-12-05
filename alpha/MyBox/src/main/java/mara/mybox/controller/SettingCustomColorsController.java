@@ -101,8 +101,8 @@ public class SettingCustomColorsController extends BaseChildController {
             StyleTools.setConfigStyleColor(parentController, "customize");
         } else {
             parentController.refreshInterface();
+            closeStage();
         }
-        closeStage();
     }
 
     public static SettingCustomColorsController open(BaseController parent) {

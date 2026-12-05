@@ -978,7 +978,7 @@ public abstract class BaseController_Interface extends BaseController_Files {
                     }
                 });
             }
-            if (!checkRightPaneHide()) {
+            if (!checkPanesHide()) {
                 setSplitDividerPositions();
                 refreshStyle(splitPane);
             }
@@ -1031,16 +1031,20 @@ public abstract class BaseController_Interface extends BaseController_Files {
         }
     }
 
-    public boolean checkRightPaneHide() {
+    public boolean checkPanesHide() {
         try {
-            if (isSettingValues || splitPane == null || rightPane == null
-                    || (rightPaneControl != null && !rightPaneControl.isVisible())
-                    || !splitPane.getItems().contains(rightPane)
-                    || splitPane.getItems().size() == 1) {
+            if (isSettingValues || splitPane == null || splitPane.getItems().size() == 1) {
                 return false;
             }
-            if (!UserConfig.getBoolean(interfaceName + "ShowRightControl", true)) {
+            if (rightPane != null && splitPane.getItems().contains(rightPane)
+                    && (rightPaneControl == null || rightPaneControl.isVisible())
+                    && !UserConfig.getBoolean(interfaceName + "ShowRightControl", true)) {
                 hideRightPane();
+            }
+            if (leftPane != null && splitPane.getItems().contains(leftPane)
+                    && leftPane != null && (leftPaneControl == null || leftPaneControl.isVisible())
+                    && !UserConfig.getBoolean(interfaceName + "ShowLeftControl", true)) {
+                hideLeftPane();
             }
             setSplitDividerPositions();
             refreshStyle(splitPane);

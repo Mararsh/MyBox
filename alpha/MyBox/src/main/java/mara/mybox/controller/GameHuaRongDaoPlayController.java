@@ -19,6 +19,8 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import mara.mybox.data.GameHuaRongDaoLayout;
+import static mara.mybox.data.GameHuaRongDaoLayout.CLASSIC;
+import static mara.mybox.data.GameHuaRongDaoLayout.NO_SOLUTION;
 import mara.mybox.data.GameHuaRongDaoPiece;
 import mara.mybox.data.GameHuaRongDaoStep;
 import mara.mybox.dev.MyBoxLog;
@@ -134,13 +136,21 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         if (!setGame(parent)) {
             return;
         }
+        if (gameController.layout.getSteps() == NO_SOLUTION) {
+            gameController.popError(message("NoSolution"));
+            close();
+        }
         if (forCurrentStatus) {
             layout = gameController.layout.currentStatus();
             setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForCurrentStatus"));
+        } else if (gameController.layout.getSteps() > 0) {
+            layout = gameController.layout.copy(true);
+            setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForLayoutStored"));
         } else {
             layout = gameController.layout.copy(true);
             setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForLayout"));
         }
+
         pieces = layout.getPieces();
 
         if (task != null) {
@@ -148,22 +158,35 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         }
 
         task = new FxSingletonTask<Void>(this) {
+
+            private List<GameHuaRongDaoLayout> layouts = null;
+
             @Override
             protected boolean handle() {
                 try {
                     List<int[]> paths;
                     if (forCurrentStatus) {
                         paths = layout.bfsSolve(this, layout.pieceLocations());
+
+                    } else if (layout.getSteps() <= 0) {
+                        paths = layout.bfsSolve(this, layout.pieceLocations());
+                        if (paths != null && !paths.isEmpty() && layout.getId() > CLASSIC) {
+                            layout.setSteps(paths.size());
+                            GameHuaRongDaoLayout.writeCustomizedSolution(this, layout, paths);
+                            layouts = GameHuaRongDaoLayout.updateCustomizedLayout(this, layout);
+                        }
+
                     } else {
-                        paths = GameHuaRongDaoLayout.getSolution(this, layout.getId());
+                        paths = GameHuaRongDaoLayout.readSolution(this, layout.getId());
                     }
+
                     if (paths == null || paths.isEmpty()) {
                         return false;
                     }
                     stepRecords.clear();
                     stepRecords.addAll(GameHuaRongDaoLayout.pathToSteps(layout, paths));
-                    return true;
 
+                    return true;
                 } catch (Exception e) {
                     error = e.toString();
                     return false;
@@ -173,6 +196,11 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
             @Override
             protected void whenSucceeded() {
                 startGame();
+                if (gameController != null && layouts != null) {
+                    gameController.customizedTableView.getItems().setAll(layouts);
+                    gameController.customizedTableView.refresh();
+                    gameController.customizedTableView.scrollTo(layout);
+                }
             }
 
             @Override

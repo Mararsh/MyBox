@@ -1,6 +1,5 @@
 package mara.mybox.controller;
 
-import java.util.ArrayList;
 import java.util.List;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -158,32 +157,9 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
             @Override
             protected boolean handle() {
                 try {
-                    layouts = GameHuaRongDaoLayout.customizedLayouts();
-                    if (layouts == null) {
-                        layouts = new ArrayList<>();
-                    }
                     String name = title.trim();
-                    layout.setTitle(name).seteName(name).setzName(name);
-                    int id = layout.getId(), index = -1;
-                    if (id > 0) {
-                        for (int i = 0; i < layouts.size(); i++) {
-                            GameHuaRongDaoLayout a = layouts.get(i);
-                            if (a.getId() == id) {
-                                index = i;
-                                break;
-                            }
-                        }
-                    }
-                    if (index < 0) {
-                        layout.setId(GameHuaRongDaoLayout.newCustomizedLayoutIndex());
-                        layouts.add(layout);
-                    } else {
-                        layouts.set(index, layout);
-                    }
-
-                    GameHuaRongDaoLayout.exportLayouts(this,
-                            GameHuaRongDaoLayout.customizedLayoutsFile(), layouts, null);
-
+                    layout.setTitle(name).seteName(name).setzName(name).setSteps(0);
+                    layouts = GameHuaRongDaoLayout.updateCustomizedLayout(this, layout);
                     return true;
                 } catch (Exception e) {
                     error = e.toString();
@@ -194,6 +170,7 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
             @Override
             protected void whenSucceeded() {
                 if (gameController == null) {
+                    popInformation(message("Saved"));
                     return;
                 }
                 gameController.customizedTableView.getItems().setAll(layouts);

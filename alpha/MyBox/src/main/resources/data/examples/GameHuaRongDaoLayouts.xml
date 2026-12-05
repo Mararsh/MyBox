@@ -753,7 +753,7 @@
             <Piece id="9" width="1" height="1" row="1" col="3" />
         </Pieces>
     </Layout>
-    <Layout id="48" steps="-1">
+    <Layout id="48" steps="-99">
         <NameCn>走投无路</NameCn>
         <NameEn>Cornered</NameEn>
         <Pieces>

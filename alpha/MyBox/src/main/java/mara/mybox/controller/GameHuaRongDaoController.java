@@ -33,8 +33,8 @@ import javafx.util.Duration;
 import mara.mybox.data.GameHuaRongDaoLayout;
 import static mara.mybox.data.GameHuaRongDaoLayout.CLASSIC;
 import static mara.mybox.data.GameHuaRongDaoLayout.COL;
+import static mara.mybox.data.GameHuaRongDaoLayout.NO_SOLUTION;
 import static mara.mybox.data.GameHuaRongDaoLayout.ROW;
-import static mara.mybox.data.GameHuaRongDaoLayout.classicLayouts;
 import mara.mybox.data.GameHuaRongDaoPiece;
 import static mara.mybox.data.GameHuaRongDaoPiece.BOARD_INSET;
 import static mara.mybox.data.GameHuaRongDaoPiece.isOutOfBoard;
@@ -132,12 +132,12 @@ public class GameHuaRongDaoController extends BaseGameController {
                     if (empty || item == null) {
                         return;
                     }
-                    if (item < 0) {
+                    if (item == NO_SOLUTION) {
                         setText(message("NoSolution"));
-                    } else if (item == 0) {
-                        setText("");
-                    } else {
+                    } else if (item > 0) {
                         setText(item + "");
+                    } else {
+                        setText("");
                     }
                 }
             };
@@ -158,7 +158,6 @@ public class GameHuaRongDaoController extends BaseGameController {
             classsicStepsColumn.setCellFactory(new StepsCell());
 
             classicTableView.getItems().clear();
-            classicTableView.getItems().setAll(GameHuaRongDaoLayout.classicLayouts());
 
             classicTableView.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
             classicTableView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener() {
@@ -193,7 +192,6 @@ public class GameHuaRongDaoController extends BaseGameController {
             customStepColumn.setCellFactory(new StepsCell());
 
             customizedTableView.getItems().clear();
-            customizedTableView.getItems().setAll(GameHuaRongDaoLayout.customizedLayouts());
 
             customizedTableView.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
             customizedTableView.getSelectionModel().selectedItemProperty().addListener(new ChangeListener() {
@@ -394,32 +392,56 @@ public class GameHuaRongDaoController extends BaseGameController {
      */
     @Override
     public boolean afterSceneLoaded() {
-        try {
-            super.afterSceneLoaded();
+        super.afterSceneLoaded();
+        if (classicTableView != null) {
+            task = new FxSingletonTask<Void>(this) {
+                private List<GameHuaRongDaoLayout> classicLayouts, customziedLayouts;
 
-            if (classicTableView == null) {
-                return true;
-            }
-            int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
-            if (layoutIndex < 0) {
-                layoutIndex = 0;
-            }
-            CLASSIC = classicTableView.getItems().size();
-            if (layoutIndex < CLASSIC) {
-                classicTableView.getSelectionModel().select(layoutIndex);
-            } else if (layoutIndex < CLASSIC + customizedTableView.getItems().size()) {
-                customizedTableView.getSelectionModel().select(layoutIndex - CLASSIC);
-            } else {
-                layoutIndex = 0;
-                classicTableView.getSelectionModel().select(layoutIndex);
-            }
+                @Override
+                protected boolean handle() {
+                    try {
+                        classicLayouts = GameHuaRongDaoLayout.classicLayouts(this);
+                        customziedLayouts = GameHuaRongDaoLayout.customizedLayouts(this);
+                        return classicLayouts != null && !classicLayouts.isEmpty();
+                    } catch (Exception e) {
+                        error = e.toString();
+                        return false;
+                    }
+                }
 
-//            makeSolutions();
-            return true;
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-            return false;
+                @Override
+                protected void whenSucceeded() {
+                    try {
+                        classicTableView.getItems().setAll(classicLayouts);
+                        if (customziedLayouts != null && !customziedLayouts.isEmpty()) {
+                            customizedTableView.getItems().setAll(customziedLayouts);
+                        }
+                        int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
+                        if (layoutIndex < 0) {
+                            layoutIndex = 0;
+                        }
+                        CLASSIC = classicLayouts.size();
+                        if (layoutIndex < CLASSIC) {
+                            classicTableView.getSelectionModel().select(layoutIndex);
+                        } else if (layoutIndex < CLASSIC + customizedTableView.getItems().size()) {
+                            customizedTableView.getSelectionModel().select(layoutIndex - CLASSIC);
+                        } else {
+                            layoutIndex = 0;
+                            classicTableView.getSelectionModel().select(layoutIndex);
+                        }
+                    } catch (Exception e) {
+                        error = e.toString();
+                    }
+                }
+
+            };
+            start(task);
         }
+        return true;
+    }
+
+    public void loadLayout() {
+
     }
 
     // only for development
@@ -436,7 +458,8 @@ public class GameHuaRongDaoController extends BaseGameController {
                         return false;
                     }
                     layoutFile = FileTmpTools.generateFile("xml");
-                    GameHuaRongDaoLayout.exportLayouts(this, layoutFile, classicLayouts(), steps);
+                    GameHuaRongDaoLayout.exportLayouts(this, layoutFile,
+                            GameHuaRongDaoLayout.classicLayouts(this), steps);
                     return true;
 
                 } catch (Exception e) {
@@ -749,19 +772,26 @@ public class GameHuaRongDaoController extends BaseGameController {
                 items.add(menu);
             }
 
-            if (layout.getSteps() > 0) {
-
+            if (layout.getSteps() != NO_SOLUTION) {
                 menu = new MenuItem(message("FindSolutionForCurrentStatus"));
                 menu.setOnAction((ActionEvent menuItemEvent) -> {
                     GameHuaRongDaoPlayController.solve(this, true);
                 });
                 items.add(menu);
 
-                menu = new MenuItem(message("FindSolutionForLayout"));
-                menu.setOnAction((ActionEvent menuItemEvent) -> {
-                    GameHuaRongDaoPlayController.solve(this, false);
-                });
-                items.add(menu);
+                if (layout.getSteps() > 0) {
+                    menu = new MenuItem(message("FindSolutionForLayoutStored"));
+                    menu.setOnAction((ActionEvent menuItemEvent) -> {
+                        GameHuaRongDaoPlayController.solve(this, false);
+                    });
+                    items.add(menu);
+                } else {
+                    menu = new MenuItem(message("FindSolutionForLayout"));
+                    menu.setOnAction((ActionEvent menuItemEvent) -> {
+                        GameHuaRongDaoPlayController.solve(this, false);
+                    });
+                    items.add(menu);
+                }
             }
 
             items.add(new SeparatorMenuItem());
@@ -1011,7 +1041,7 @@ public class GameHuaRongDaoController extends BaseGameController {
             @Override
             protected boolean handle() {
                 try {
-                    layouts = GameHuaRongDaoLayout.customizedLayouts();
+                    layouts = GameHuaRongDaoLayout.customizedLayouts(this);
                     int id = layout.getId(), index = -1;
                     for (int i = 0; i < layouts.size(); i++) {
                         GameHuaRongDaoLayout a = layouts.get(i);

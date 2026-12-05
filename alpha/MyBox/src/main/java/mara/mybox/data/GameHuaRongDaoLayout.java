@@ -11,8 +11,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import javafx.embed.swing.SwingFXUtils;
@@ -46,7 +48,7 @@ import org.w3c.dom.NodeList;
 public class GameHuaRongDaoLayout {
 
     public static final int ROW = 5, COL = 4;
-    public static final int WIN_ROW = 3, WIN_COL = 1;
+    public static final int WIN_ROW = 3, WIN_COL = 1, NO_SOLUTION = -99;
     public static int CLASSIC = 48;
 
     private int id, steps;
@@ -307,37 +309,17 @@ public class GameHuaRongDaoLayout {
         }
     }
 
-    public static List<GameHuaRongDaoLayout> classicLayouts() {
-        File file = classicLayoutsFile();
-        List<GameHuaRongDaoLayout> layouts = new ArrayList<>();
-        if (!file.exists()) {
-            return layouts;
-        }
-        try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(file))) {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(inputStream);
-            doc.getDocumentElement().normalize();
-
-            NodeList layoutNodes = doc.getElementsByTagName("Layout");
-            GameHuaRongDaoPiece[] defaultPieces = defaultPieces();
-            for (int i = 0; i < layoutNodes.getLength(); i++) {
-                Element layoutElem = (Element) layoutNodes.item(i);
-                GameHuaRongDaoLayout layout = parseLayout(defaultPieces, layoutElem);
-                if (layout != null) {
-                    layouts.add(layout);
-                }
-            }
-        } catch (Exception e) {
-            MyBoxLog.error(e);
-        }
-        return layouts;
+    public static List<GameHuaRongDaoLayout> classicLayouts(FxTask task) {
+        return readLayouts(task, classicLayoutsFile());
     }
 
-    public static List<GameHuaRongDaoLayout> customizedLayouts() {
-        File file = customizedLayoutsFile();
+    public static List<GameHuaRongDaoLayout> customizedLayouts(FxTask task) {
+        return readLayouts(task, customizedLayoutsFile());
+    }
+
+    public static List<GameHuaRongDaoLayout> readLayouts(FxTask task, File file) {
         List<GameHuaRongDaoLayout> layouts = new ArrayList<>();
-        if (!file.exists()) {
+        if (file == null || !file.exists()) {
             return layouts;
         }
         try (BufferedInputStream inputStream = new BufferedInputStream(new FileInputStream(file))) {
@@ -347,8 +329,14 @@ public class GameHuaRongDaoLayout {
             doc.getDocumentElement().normalize();
 
             NodeList layoutNodes = doc.getElementsByTagName("Layout");
+            if (task != null && !task.isWorking()) {
+                return layouts;
+            }
             GameHuaRongDaoPiece[] defaultPieces = defaultPieces();
             for (int i = 0; i < layoutNodes.getLength(); i++) {
+                if (task != null && !task.isWorking()) {
+                    return layouts;
+                }
                 Element layoutElem = (Element) layoutNodes.item(i);
                 GameHuaRongDaoLayout layout = parseLayout(defaultPieces, layoutElem);
                 if (layout != null) {
@@ -506,7 +494,7 @@ public class GameHuaRongDaoLayout {
     }
 
     public static int[] solveAllLayouts(FxTask task, File file) {
-        List<GameHuaRongDaoLayout> allLayouts = classicLayouts();
+        List<GameHuaRongDaoLayout> allLayouts = classicLayouts(task);
         if (allLayouts == null || allLayouts.isEmpty() || file == null) {
             return null;
         }
@@ -541,8 +529,30 @@ public class GameHuaRongDaoLayout {
         }
     }
 
-    public static List<int[]> getSolution(FxTask task, int layoutId) {
-        try (FileInputStream fis = new FileInputStream(classicSolutionsFile())) {
+    public static List<int[]> readSolution(FxTask task, int layoutId) {
+        if (layoutId <= 0) {
+            return null;
+        }
+        if (layoutId > CLASSIC) {
+            return readCustomizedSolution(task, layoutId);
+        } else {
+            return readClassicSolution(task, layoutId);
+        }
+    }
+
+    public static List<int[]> readClassicSolution(FxTask task, int layoutId) {
+        return readSolution(task, classicSolutionsFile(), layoutId);
+    }
+
+    public static List<int[]> readCustomizedSolution(FxTask task, int layoutId) {
+        return readSolution(task, customizedSolutionsFile(), layoutId);
+    }
+
+    public static List<int[]> readSolution(FxTask task, File file, int layoutId) {
+        if (file == null || !file.exists()) {
+            return null;
+        }
+        try (FileInputStream fis = new FileInputStream(file)) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(fis);
@@ -555,24 +565,106 @@ public class GameHuaRongDaoLayout {
                 }
                 Element solElem = (Element) solutionNodes.item(i);
                 int idx = Integer.parseInt(solElem.getAttribute("layoutId"));
-                if (idx != layoutId) {
-                    continue;
+                if (idx == layoutId) {
+                    return parseSolution(task, solElem);
                 }
-                NodeList moveNodes = solElem.getElementsByTagName("Move");
-                List<int[]> path = new ArrayList<>();
-                for (int p = 0; p < moveNodes.getLength(); p++) {
-                    if (task != null && !task.isWorking()) {
-                        return null;
-                    }
-                    Element moveElem = (Element) moveNodes.item(p);
-                    int pid = Integer.parseInt(moveElem.getAttribute("pieceId"));
-                    int toRow = Integer.parseInt(moveElem.getAttribute("toRow"));
-                    int toCol = Integer.parseInt(moveElem.getAttribute("toCol"));
-                    path.add(new int[]{pid, toRow, toCol});
-                }
-                return path.isEmpty() ? null : path;
             }
             return null;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
+    public static List<int[]> parseSolution(FxTask task, Element solElem) {
+        if (solElem == null) {
+            return null;
+        }
+        try {
+            NodeList moveNodes = solElem.getElementsByTagName("Move");
+            List<int[]> path = new ArrayList<>();
+            for (int p = 0; p < moveNodes.getLength(); p++) {
+                if (task != null && !task.isWorking()) {
+                    return null;
+                }
+                Element moveElem = (Element) moveNodes.item(p);
+                int pid = Integer.parseInt(moveElem.getAttribute("pieceId"));
+                int toRow = Integer.parseInt(moveElem.getAttribute("toRow"));
+                int toCol = Integer.parseInt(moveElem.getAttribute("toCol"));
+                path.add(new int[]{pid, toRow, toCol});
+            }
+            return path.isEmpty() ? null : path;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
+    public static Map<Integer, List<int[]>> readSolutions(FxTask task, File file) {
+        if (file == null || !file.exists()) {
+            return null;
+        }
+        try (FileInputStream fis = new FileInputStream(file)) {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(fis);
+            doc.getDocumentElement().normalize();
+
+            Map<Integer, List<int[]>> solutions = new HashMap<>();
+            NodeList solutionNodes = doc.getElementsByTagName("Solution");
+            for (int i = 0; i < solutionNodes.getLength(); i++) {
+                if (task != null && !task.isWorking()) {
+                    return null;
+                }
+                Element solElem = (Element) solutionNodes.item(i);
+                int idx = Integer.parseInt(solElem.getAttribute("layoutId"));
+                List<int[]> paths = parseSolution(task, solElem);
+                if (paths != null) {
+                    solutions.put(idx, paths);
+                }
+            }
+            return solutions;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
+    public static boolean writeCustomizedLayouts(FxTask task, List<GameHuaRongDaoLayout> layouts, int[] steps) {
+        return exportLayouts(task, customizedLayoutsFile(), layouts, steps);
+    }
+
+    public static List<GameHuaRongDaoLayout> updateCustomizedLayout(FxTask task, GameHuaRongDaoLayout layout) {
+        if (layout == null) {
+            return null;
+        }
+        try {
+            List<GameHuaRongDaoLayout> layouts = customizedLayouts(task);
+            if (layouts == null) {
+                layouts = new ArrayList<>();
+            }
+            MyBoxLog.console(layouts.size());
+            int id = layout.getId(), index = -1;
+            MyBoxLog.console(id);
+            if (id > 0) {
+                for (int i = 0; i < layouts.size(); i++) {
+                    GameHuaRongDaoLayout a = layouts.get(i);
+                    if (a.getId() == id) {
+                        index = i;
+                        break;
+                    }
+                }
+            }
+            MyBoxLog.console(index);
+            if (index < 0) {
+                layout.setId(GameHuaRongDaoLayout.newCustomizedLayoutIndex());
+                layouts.add(layout);
+            } else {
+                layouts.set(index, layout);
+            }
+            MyBoxLog.console(layout.getId());
+            writeCustomizedLayouts(task, layouts, null);
+            return layouts;
         } catch (Exception e) {
             MyBoxLog.error(e);
             return null;
@@ -596,14 +688,22 @@ public class GameHuaRongDaoLayout {
                     if (task != null && !task.isWorking()) {
                         return false;
                     }
-
+                    MyBoxLog.console(layout.getId());
                     writer.write("\t<Layout id=\"" + layout.getId() + "\" ");
+                    int s = layout.getSteps();
+                    MyBoxLog.console(s);
                     if (steps != null && i < steps.length) {
-                        writer.write("steps=\"" + steps[i] + "\" ");
+                        s = steps[i];
+                    }
+                    if (s > 0 || s == NO_SOLUTION) {
+                        writer.write("steps=\"" + s + "\" ");
+                        layout.setSteps(s);
                     }
                     writer.write(">\n");
-                    writer.write("\t\t<NameCn>" + layout.getzName() + "</NameCn>\n");
-                    writer.write("\t\t<NameEn>" + layout.geteName() + "</NameEn>\n");
+                    writer.write("\t\t<NameCn>" + (layout.getzName() != null ? layout.getzName() : layout.getTitle())
+                            + "</NameCn>\n");
+                    writer.write("\t\t<NameEn>" + (layout.geteName() != null ? layout.geteName() : layout.getTitle())
+                            + "</NameEn>\n");
                     writer.write("\t\t<Pieces>\n");
 
                     for (GameHuaRongDaoPiece piece : layout.getPieces()) {
@@ -626,6 +726,45 @@ public class GameHuaRongDaoLayout {
                 }
             }
             writer.write("</HuaRongDaoLayouts>\n");
+            writer.flush();
+            return true;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return false;
+        }
+    }
+
+    public static boolean writeCustomizedSolution(FxTask task, GameHuaRongDaoLayout layout, List<int[]> paths) {
+        if (layout == null || paths == null || paths.isEmpty()) {
+            return false;
+        }
+        return writeSolution(task, customizedSolutionsFile(), layout, paths);
+    }
+
+    public static boolean writeSolution(FxTask task, File file, GameHuaRongDaoLayout layout, List<int[]> paths) {
+        if (file == null || layout == null || paths == null) {
+            return false;
+        }
+        Map<Integer, List<int[]>> solutions = readSolutions(task, file);
+        if (solutions == null) {
+            solutions = new HashMap<>();
+        }
+        solutions.put(layout.getId(), paths);
+        try (FileOutputStream fos = new FileOutputStream(file);
+                OutputStreamWriter writer = new OutputStreamWriter(fos, StandardCharsets.UTF_8)) {
+            writer.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            writer.write("<HuaRongDaoSolutions>\n");
+            for (Integer id : solutions.keySet()) {
+                if (task != null && !task.isWorking()) {
+                    return false;
+                }
+                List<int[]> bfsPath = solutions.get(id);
+                if (bfsPath == null || bfsPath.isEmpty()) {
+                    continue;
+                }
+                exportSolutionXML(task, writer, layout, bfsPath, "\t");
+            }
+            writer.write("</HuaRongDaoSolutions>\n");
             writer.flush();
             return true;
         } catch (Exception e) {
