@@ -136,14 +136,14 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
         if (!setGame(parent)) {
             return;
         }
-        if (gameController.layout.getSteps() == NO_SOLUTION) {
+        if (gameController.layout.getStepsCount() == NO_SOLUTION) {
             gameController.popError(message("NoSolution"));
             close();
         }
         if (forCurrentStatus) {
             layout = gameController.layout.currentStatus();
             setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForCurrentStatus"));
-        } else if (gameController.layout.getSteps() > 0) {
+        } else if (gameController.layout.getStepsCount() > 0) {
             layout = gameController.layout.copy(true);
             setTitle(baseTitle + " - " + layout.getTitle() + " - " + message("FindSolutionForLayoutStored"));
         } else {
@@ -159,32 +159,29 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
 
         task = new FxSingletonTask<Void>(this) {
 
-            private List<GameHuaRongDaoLayout> layouts = null;
+            private List<GameHuaRongDaoStep> steps;
+            private boolean updated = false;
 
             @Override
             protected boolean handle() {
                 try {
                     List<int[]> paths;
-                    if (forCurrentStatus) {
+                    if (forCurrentStatus || layout.getStepsCount() <= 0) {
                         paths = layout.bfsSolve(this, layout.pieceLocations());
-
-                    } else if (layout.getSteps() <= 0) {
-                        paths = layout.bfsSolve(this, layout.pieceLocations());
-                        if (paths != null && !paths.isEmpty() && layout.getId() > CLASSIC) {
-                            layout.setSteps(paths.size());
-                            GameHuaRongDaoLayout.writeCustomizedSolution(this, layout, paths);
-                            layouts = GameHuaRongDaoLayout.updateCustomizedLayout(this, layout);
-                        }
 
                     } else {
                         paths = GameHuaRongDaoLayout.readSolution(this, layout.getId());
                     }
 
-                    if (paths == null || paths.isEmpty()) {
+                    steps = GameHuaRongDaoLayout.pathToSteps(task, layout, paths);
+                    if (steps == null || steps.isEmpty()) {
                         return false;
                     }
-                    stepRecords.clear();
-                    stepRecords.addAll(GameHuaRongDaoLayout.pathToSteps(layout, paths));
+                    if (!forCurrentStatus && layout.getId() > CLASSIC && layout.getStepsCount() <= 0) {
+                        layout.setStepsCount(steps.size());
+                        layout.setSolution(steps);
+                        updated = GameHuaRongDaoLayout.updateCustomizedLayout(this, layout);
+                    }
 
                     return true;
                 } catch (Exception e) {
@@ -195,11 +192,11 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
 
             @Override
             protected void whenSucceeded() {
+                stepRecords.clear();
+                stepRecords.addAll(steps);
                 startGame();
-                if (gameController != null && layouts != null) {
-                    gameController.customizedTableView.getItems().setAll(layouts);
-                    gameController.customizedTableView.refresh();
-                    gameController.customizedTableView.scrollTo(layout);
+                if (updated && gameController != null) {
+                    gameController.refreshLayout(layout);
                 }
             }
 

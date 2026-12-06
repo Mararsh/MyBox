@@ -1,6 +1,5 @@
 package mara.mybox.controller;
 
-import java.util.List;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
@@ -152,15 +151,13 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
             return;
         }
         task = new FxSingletonTask<Void>(this) {
-            private List<GameHuaRongDaoLayout> layouts;
 
             @Override
             protected boolean handle() {
                 try {
                     String name = title.trim();
-                    layout.setTitle(name).seteName(name).setzName(name).setSteps(0);
-                    layouts = GameHuaRongDaoLayout.updateCustomizedLayout(this, layout);
-                    return true;
+                    layout.setTitle(name).seteName(name).setzName(name);
+                    return GameHuaRongDaoLayout.updateCustomizedLayout(this, layout);
                 } catch (Exception e) {
                     error = e.toString();
                     return false;
@@ -173,9 +170,7 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
                     popInformation(message("Saved"));
                     return;
                 }
-                gameController.customizedTableView.getItems().setAll(layouts);
-                gameController.customizedTableView.refresh();
-                gameController.customizedTableView.scrollTo(layout);
+                gameController.refreshLayout(layout);
                 gameController.popInformation(message("Saved"));
                 closeStage();
             }

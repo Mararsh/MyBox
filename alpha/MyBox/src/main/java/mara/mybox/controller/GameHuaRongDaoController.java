@@ -136,8 +136,6 @@ public class GameHuaRongDaoController extends BaseGameController {
                         setText(message("NoSolution"));
                     } else if (item > 0) {
                         setText(item + "");
-                    } else {
-                        setText("");
                     }
                 }
             };
@@ -153,7 +151,7 @@ public class GameHuaRongDaoController extends BaseGameController {
 
             classicIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
             classicNameColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
-            classsicStepsColumn.setCellValueFactory(new PropertyValueFactory<>("steps"));
+            classsicStepsColumn.setCellValueFactory(new PropertyValueFactory<>("stepsCount"));
 
             classsicStepsColumn.setCellFactory(new StepsCell());
 
@@ -187,7 +185,7 @@ public class GameHuaRongDaoController extends BaseGameController {
             }
             customIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
             customNameColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
-            customStepColumn.setCellValueFactory(new PropertyValueFactory<>("steps"));
+            customStepColumn.setCellValueFactory(new PropertyValueFactory<>("stepsCount"));
 
             customStepColumn.setCellFactory(new StepsCell());
 
@@ -393,75 +391,23 @@ public class GameHuaRongDaoController extends BaseGameController {
     @Override
     public boolean afterSceneLoaded() {
         super.afterSceneLoaded();
-        if (classicTableView != null) {
-            task = new FxSingletonTask<Void>(this) {
-                private List<GameHuaRongDaoLayout> classicLayouts, customziedLayouts;
-
-                @Override
-                protected boolean handle() {
-                    try {
-                        classicLayouts = GameHuaRongDaoLayout.classicLayouts(this);
-                        customziedLayouts = GameHuaRongDaoLayout.customizedLayouts(this);
-                        return classicLayouts != null && !classicLayouts.isEmpty();
-                    } catch (Exception e) {
-                        error = e.toString();
-                        return false;
-                    }
-                }
-
-                @Override
-                protected void whenSucceeded() {
-                    try {
-                        classicTableView.getItems().setAll(classicLayouts);
-                        if (customziedLayouts != null && !customziedLayouts.isEmpty()) {
-                            customizedTableView.getItems().setAll(customziedLayouts);
-                        }
-                        int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
-                        if (layoutIndex < 0) {
-                            layoutIndex = 0;
-                        }
-                        CLASSIC = classicLayouts.size();
-                        if (layoutIndex < CLASSIC) {
-                            classicTableView.getSelectionModel().select(layoutIndex);
-                        } else if (layoutIndex < CLASSIC + customizedTableView.getItems().size()) {
-                            customizedTableView.getSelectionModel().select(layoutIndex - CLASSIC);
-                        } else {
-                            layoutIndex = 0;
-                            classicTableView.getSelectionModel().select(layoutIndex);
-                        }
-                    } catch (Exception e) {
-                        error = e.toString();
-                    }
-                }
-
-            };
-            start(task);
-        }
+        loadLayouts();
         return true;
     }
 
-    public void loadLayout() {
-
-    }
-
-    // only for development
-    public void makeSolutions() {
+    public void loadLayouts() {
+        if (classicTableView == null) {
+            return;
+        }
         task = new FxSingletonTask<Void>(this) {
-            private File solutionFile, layoutFile;
+            private List<GameHuaRongDaoLayout> classicLayouts, customziedLayouts;
 
             @Override
             protected boolean handle() {
                 try {
-                    solutionFile = FileTmpTools.generateFile("xml");
-                    int[] steps = GameHuaRongDaoLayout.solveAllLayouts(this, solutionFile);
-                    if (steps == null) {
-                        return false;
-                    }
-                    layoutFile = FileTmpTools.generateFile("xml");
-                    GameHuaRongDaoLayout.exportLayouts(this, layoutFile,
-                            GameHuaRongDaoLayout.classicLayouts(this), steps);
-                    return true;
-
+                    classicLayouts = GameHuaRongDaoLayout.classicLayouts(this, false);
+                    customziedLayouts = GameHuaRongDaoLayout.customizedLayouts(this, false);
+                    return classicLayouts != null && !classicLayouts.isEmpty();
                 } catch (Exception e) {
                     error = e.toString();
                     return false;
@@ -470,16 +416,35 @@ public class GameHuaRongDaoController extends BaseGameController {
 
             @Override
             protected void whenSucceeded() {
-                if (solutionFile.exists()) {
-                    TextEditorController.open(solutionFile);
-                }
-                if (layoutFile.exists()) {
-                    TextEditorController.open(layoutFile);
+                try {
+                    classicTableView.getItems().setAll(classicLayouts);
+                    if (customziedLayouts != null && !customziedLayouts.isEmpty()) {
+                        customizedTableView.getItems().setAll(customziedLayouts);
+                    }
+                    int layoutIndex = UserConfig.getInt(baseName + "LayoutIndex", 0);
+                    if (layoutIndex < 0) {
+                        layoutIndex = 0;
+                    }
+                    CLASSIC = classicLayouts.size();
+                    if (layoutIndex < CLASSIC) {
+                        classicTableView.getSelectionModel().select(layoutIndex);
+                    } else if (layoutIndex < CLASSIC + customizedTableView.getItems().size()) {
+                        customizedTableView.getSelectionModel().select(layoutIndex - CLASSIC);
+                    } else {
+                        layoutIndex = 0;
+                        classicTableView.getSelectionModel().select(layoutIndex);
+                    }
+                } catch (Exception e) {
+                    error = e.toString();
                 }
             }
 
         };
         start(task);
+    }
+
+    public void loadLayout() {
+
     }
 
     public void resetGame() {
@@ -772,14 +737,14 @@ public class GameHuaRongDaoController extends BaseGameController {
                 items.add(menu);
             }
 
-            if (layout.getSteps() != NO_SOLUTION) {
+            if (layout.getStepsCount() != NO_SOLUTION) {
                 menu = new MenuItem(message("FindSolutionForCurrentStatus"));
                 menu.setOnAction((ActionEvent menuItemEvent) -> {
                     GameHuaRongDaoPlayController.solve(this, true);
                 });
                 items.add(menu);
 
-                if (layout.getSteps() > 0) {
+                if (layout.getStepsCount() > 0) {
                     menu = new MenuItem(message("FindSolutionForLayoutStored"));
                     menu.setOnAction((ActionEvent menuItemEvent) -> {
                         GameHuaRongDaoPlayController.solve(this, false);
@@ -1021,7 +986,8 @@ public class GameHuaRongDaoController extends BaseGameController {
             newLayout = layout.currentStatus()
                     .setTitle(message("Copy") + "-" + message("CurrentStatus") + "-" + layout.getTitle());
         }
-        GameHuaRongDaoEditController.edit(this, newLayout.setId(-1));
+        GameHuaRongDaoEditController.edit(this,
+                newLayout.setId(-1).setStepsCount(0).setSolution(null));
     }
 
     @FXML
@@ -1036,12 +1002,12 @@ public class GameHuaRongDaoController extends BaseGameController {
         }
 
         task = new FxSingletonTask<Void>(this) {
-            private List<GameHuaRongDaoLayout> layouts;
 
             @Override
             protected boolean handle() {
                 try {
-                    layouts = GameHuaRongDaoLayout.customizedLayouts(this);
+                    List<GameHuaRongDaoLayout> layouts
+                            = GameHuaRongDaoLayout.customizedLayouts(this, true);
                     int id = layout.getId(), index = -1;
                     for (int i = 0; i < layouts.size(); i++) {
                         GameHuaRongDaoLayout a = layouts.get(i);
@@ -1054,9 +1020,9 @@ public class GameHuaRongDaoController extends BaseGameController {
                         return false;
                     }
                     layouts.remove(index);
-                    GameHuaRongDaoLayout.exportLayouts(this,
-                            GameHuaRongDaoLayout.customizedLayoutsFile(), layouts, null);
-                    return true;
+                    ok = GameHuaRongDaoLayout.writeLayouts(this,
+                            GameHuaRongDaoLayout.customizedLayoutsFile(), layouts);
+                    return ok;
                 } catch (Exception e) {
                     error = e.toString();
                     return false;
@@ -1083,6 +1049,20 @@ public class GameHuaRongDaoController extends BaseGameController {
             return;
         }
         GameHuaRongDaoEditController.edit(this, selected);
+    }
+
+    public void refreshLayout(GameHuaRongDaoLayout changedLayout) {
+        if (changedLayout == null) {
+            return;
+        }
+        for (int i = 0; i < customizedTableView.getItems().size(); i++) {
+            GameHuaRongDaoLayout item = customizedTableView.getItems().get(i);
+            if (item.getId() == changedLayout.getId()) {
+                customizedTableView.getItems().set(i, changedLayout);
+                return;
+            }
+        }
+        customizedTableView.getItems().add(changedLayout);
     }
 
 }
