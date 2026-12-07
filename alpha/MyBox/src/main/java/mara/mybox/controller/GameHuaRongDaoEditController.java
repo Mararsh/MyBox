@@ -140,8 +140,18 @@ public class GameHuaRongDaoEditController extends GameHuaRongDaoController {
     @FXML
     @Override
     public void saveAction() {
-        if (layout == null || !layout.isValid()) {
-            popError("Invalid");
+        if (layout == null) {
+            popError("InvalidData");
+            return;
+        }
+        String ename = layout.hasPieceOutOfBoard();
+        if (ename != null) {
+            popError(message("OutOfBounds") + ": " + ename);
+            return;
+        }
+        ename = layout.hasPieceOverlap();
+        if (ename != null) {
+            popError(message("Overlap") + ": " + ename);
             return;
         }
         String title = titleInput.getText();

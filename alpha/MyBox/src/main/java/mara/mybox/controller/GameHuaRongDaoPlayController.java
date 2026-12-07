@@ -206,7 +206,11 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                     setInfo(message("Cancelled"));
                 } else {
                     setInfo(message("Failed"));
-                    gameController.popError(message("CanNotSolve"));
+                    if (error != null) {
+                        gameController.alertError(error);
+                    } else {
+                        gameController.popError(message("CanNotSolve"));
+                    }
                 }
                 closeStage();
             }
@@ -216,10 +220,8 @@ public class GameHuaRongDaoPlayController extends GameHuaRongDaoController {
                 super.finalAction();
                 if (ok) {
                     String info = message("Step") + ": " + stepRecords.size() + "  "
-                            + message("Hand") + ": " + stepRecords.getLast().getHandNumber();
-                    if (forCurrentStatus) {
-                        info += "    " + message("Cost") + ": " + DateTools.datetimeMsDuration(cost);
-                    }
+                            + message("Hand") + ": " + stepRecords.getLast().getHandNumber()
+                            + "    " + message("Cost") + ": " + DateTools.datetimeMsDuration(cost);
                     infoLabel.setText(info);
                 } else if (isCancelled()) {
                     popError(message("Cancelled"));

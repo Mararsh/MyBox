@@ -29,6 +29,7 @@ import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.FxFileTools;
 import mara.mybox.fxml.FxTask;
 import mara.mybox.image.file.ImageFileWriters;
+import mara.mybox.tools.DateTools;
 import mara.mybox.tools.FileNameTools;
 import mara.mybox.value.AppPaths;
 import mara.mybox.value.Languages;
@@ -153,14 +154,15 @@ public class GameHuaRongDaoLayout {
         Queue<BfsNode> queue = new ArrayDeque<>();
         Set<String> visited = new HashSet<>();
 
-        queue.offer(new BfsNode(copyBoard(startPieces), new ArrayList<>()));
+        queue.offer(new BfsNode(copyBoard(startPieces), new ArrayList<>(), 0));
         visited.add(statusKey(startPieces));
 
         int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
         int[][] board, nextBoard;
-        BfsNode currentNode;
+        BfsNode currentNode = null;
         List<int[]> nodePath, newPath;
         int pid, row, col, newRow, newCol, count = 0;
+        String t = message("IterationCount") + ": ", m = message("Move") + ": ", d = message("Depth") + ": ";
         while (!queue.isEmpty()) {
             if (task != null && !task.isWorking()) {
                 return null;
@@ -198,16 +200,29 @@ public class GameHuaRongDaoLayout {
 
                     newPath = new ArrayList<>(nodePath);
                     newPath.add(new int[]{pid, newRow, newCol});
-                    if (task != null && ++count % 100 == 0) {
-                        task.setInfo(pieces[pid].getName() + " " + row + "," + col + "  --->  " + newRow + "," + newCol);
+                    if (task != null && ++count % 1000 == 0) {
+                        task.setInfo(d + currentNode.depth + "\t" + t + count + "\t "
+                                + m + pid + "\t" + row + "," + col + "  ->  " + newRow + "," + newCol);
                     }
 
                     if (isWin(nextBoard)) {
                         return newPath;
                     }
-                    queue.offer(new BfsNode(nextBoard, newPath));
+                    queue.offer(new BfsNode(nextBoard, newPath, currentNode.depth + 1));
                 }
             }
+        }
+        if (task != null) {
+            String error = message("CanNotSolve") + "\n";
+            if (currentNode != null) {
+                error += d + currentNode.depth + "\t";
+            }
+            error += t + count;
+            long cost = task.countCost();
+            if (cost > 0) {
+                error += "\n" + message("Cost") + ": " + DateTools.datetimeMsDuration(cost);
+            }
+            task.setError(error);
         }
         return null;
     }
@@ -234,40 +249,40 @@ public class GameHuaRongDaoLayout {
 
     public boolean isValid() {
         return pieces != null
-                && !hasPieceOutOfBoard(pieces)
-                && !hasPieceOverlap(pieces);
+                && hasPieceOutOfBoard() == null
+                && hasPieceOverlap() == null;
+    }
+
+    public String hasPieceOutOfBoard() {
+        if (pieces == null) {
+            return null;
+        }
+        for (GameHuaRongDaoPiece p : pieces) {
+            if (p.isOutOfBoard()) {
+                return p.getName();
+            }
+        }
+        return null;
+    }
+
+    public String hasPieceOverlap() {
+        if (pieces == null) {
+            return null;
+        }
+        int len = pieces.length;
+        for (int i = 0; i < len; i++) {
+            for (int j = i + 1; j < len; j++) {
+                if (isOverlap(pieces[i], pieces[j])) {
+                    return pieces[i].getName() + " , " + pieces[j].getName();
+                }
+            }
+        }
+        return null;
     }
 
     /*
         common
      */
-    public static boolean hasPieceOutOfBoard(GameHuaRongDaoPiece[] checkPieces) {
-        if (checkPieces == null) {
-            return false;
-        }
-        for (GameHuaRongDaoPiece p : checkPieces) {
-            if (p.isOutOfBoard()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static boolean hasPieceOverlap(GameHuaRongDaoPiece[] checkPieces) {
-        if (checkPieces == null) {
-            return false;
-        }
-        int len = checkPieces.length;
-        for (int i = 0; i < len; i++) {
-            for (int j = i + 1; j < len; j++) {
-                if (isOverlap(checkPieces[i], checkPieces[j])) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     public static List<GameHuaRongDaoStep> pathToSteps(FxTask task, GameHuaRongDaoLayout layout, List<int[]> bfsPath) {
         if (layout == null || bfsPath == null) {
             return null;
@@ -667,7 +682,7 @@ public class GameHuaRongDaoLayout {
                     }
                     sb.append("\t\t<Solution");
                     if (layout.isNoSolution()) {
-                        sb.append(" noSolution=true ");
+                        sb.append(" noSolution=\"true\" ");
                     } else if (layout.getStepsCount() > 0) {
                         sb.append(" stepsCount=\"").append(layout.getStepsCount()).append("\" ");
                     }
@@ -708,10 +723,12 @@ public class GameHuaRongDaoLayout {
 
         int[][] state;
         List<int[]> path;
+        int depth;
 
-        BfsNode(int[][] s, List<int[]> p) {
+        BfsNode(int[][] s, List<int[]> p, int depth) {
             state = s;
             path = p;
+            this.depth = depth;
         }
     }
 

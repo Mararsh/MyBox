@@ -115,7 +115,7 @@ public class GameHuaRongDaoController extends BaseGameController {
         }
     }
 
-    class StepsCell<GameHuaRongDaoLayout> extends TableCell<GameHuaRongDaoLayout, Integer>
+    class StepsCell extends TableCell<GameHuaRongDaoLayout, Integer>
             implements
             Callback<TableColumn<GameHuaRongDaoLayout, Integer>, TableCell<GameHuaRongDaoLayout, Integer>> {
 
@@ -129,10 +129,11 @@ public class GameHuaRongDaoController extends BaseGameController {
                     setGraphic(null);
                     setStyle(null);
                     setText(null);
-                    if (empty || item == null) {
+                    if (empty || item == null || getTableRow() == null || getTableRow().getItem() == null) {
                         return;
                     }
-                    if (item == NO_SOLUTION) {
+                    GameHuaRongDaoLayout row = getTableRow().getItem();
+                    if (row.isNoSolution()) {
                         setText(message("NoSolution"));
                     } else if (item > 0) {
                         setText(item + "");

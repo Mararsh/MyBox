@@ -262,6 +262,18 @@ public class HelpTools {
         }
     }
 
+    public static File aboutImageLiquid() {
+        try {
+            String lang = Languages.embedFileLang();
+            File file = FxFileTools.getInternalFile("/doc/" + lang + "/mybox_about_image_liquify_" + lang + ".html",
+                    "doc", "mybox_about_image_liquify_" + lang + ".html");
+            return file;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
     public static void imageStories(BaseController controller) {
         FxTask task = new FxTask<Void>(controller) {
             private File htmFile;

@@ -105,6 +105,14 @@ public class BaseTask<P> extends Task<P> {
         Platform.requestNextPulse();
     }
 
+    public long countCost() {
+        if (startTime != null) {
+            return new Date().getTime() - startTime.getTime();
+        } else {
+            return -1;
+        }
+    }
+
     protected void taskQuit() {
         endTime = new Date();
         if (startTime != null) {
