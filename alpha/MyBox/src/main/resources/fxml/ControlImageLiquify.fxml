@@ -44,7 +44,7 @@ License:    Apache License Version 2.0
       <Separator layoutX="10.0" layoutY="266.0" prefWidth="200.0" />
       <VBox spacing="2.0">
          <children>
-            <Label maxWidth="1.7976931348623157E308" styleClass="blue-label" stylesheets="@../styles/MyBox.css" text="%LiquifyNotes" />
+            <Label maxWidth="1.7976931348623157E308" minHeight="-Infinity" styleClass="blue-label" stylesheets="@../styles/MyBox.css" text="%LiquifyNotes" wrapText="true" />
             <FlowPane hgap="2.0" minHeight="-Infinity" prefWrapLength="100.0" vgap="2.0">
                <children>
                   <Label minHeight="-Infinity" text="%StartPoint" wrapText="true" />

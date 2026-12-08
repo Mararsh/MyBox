@@ -185,6 +185,8 @@ public abstract class BaseController_Attributes {
             myScene = myStage.getScene();
         } else if (thisPane != null) {
             myScene = thisPane.getScene();
+        } else if (topScrollPane != null) {
+            myScene = topScrollPane.getScene();
         }
         return myScene;
     }
@@ -200,13 +202,17 @@ public abstract class BaseController_Attributes {
 
     public Stage getMyStage() {
         if (myStage == null) {
-            Window window = getMyWindow();
-            if (window != null && window instanceof Stage) {
-                myStage = (Stage) window;
-                if (myStage.getUserData() == null) {
-                    myStage.setUserData(this);
-                }
+            if (myWindow == null && getMyScene() != null) {
+                myWindow = myScene.getWindow();
             }
+            if (myWindow != null && myWindow instanceof Stage) {
+                myStage = (Stage) myWindow;
+
+            }
+        }
+
+        if (myStage != null && myStage.getUserData() == null) {
+            myStage.setUserData(this);
         }
         return myStage;
     }
@@ -274,12 +280,15 @@ public abstract class BaseController_Attributes {
 
     @FXML
     public void popTips() {
-        String tips = null;
+        ImageView view;
         if (tipsView != null) {
-            tips = NodeStyleTools.getTips(tipsView);
+            view = tipsView;
         } else if (rightTipsView != null) {
-            tips = NodeStyleTools.getTips(rightTipsView);
+            view = rightTipsView;
+        } else {
+            return;
         }
+        String tips = NodeStyleTools.getTips(view);
         if (tips != null && !tips.isBlank()) {
             TextPopController.loadText(tips);
         }

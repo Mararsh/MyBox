@@ -89,6 +89,11 @@ public class HelpMenu {
             controller.openHtml(HelpTools.aboutColor());
         });
 
+        MenuItem ImageLiquid = new MenuItem(message("ImageLiquifyParameterReference"));
+        ImageLiquid.setOnAction((ActionEvent event) -> {
+            controller.openHtml(HelpTools.aboutImageLiquid());
+        });
+
         MenuItem AboutMedia = new MenuItem(message("AboutMedia"));
         AboutMedia.setOnAction((ActionEvent event) -> {
             controller.openHtml(HelpTools.aboutMedia());
@@ -118,7 +123,7 @@ public class HelpMenu {
         items.addAll(Arrays.asList(Overview, Shortcuts, FunctionsList, new SeparatorMenuItem(),
                 InterfaceTips, AboutTreeInformation, AboutImageScope,
                 AboutData2D, AboutRowExpression, AboutGroupingRows, AboutDataAnalysis,
-                AboutCoordinateSystem, AboutColor, AboutMedia, AboutMacro,
+                AboutCoordinateSystem, AboutColor, ImageLiquid, AboutMedia, AboutMacro,
                 SomeLinks, imagesStories, ReadMe));
 
         return items;

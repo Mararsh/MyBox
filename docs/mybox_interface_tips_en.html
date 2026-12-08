@@ -19,7 +19,7 @@
 <BODY>
 <H1>Document Tools</H1>
     <H3>View PDF</H3>
-    <PRE>This tool helps to view pages of PDF:
+<PRE><CODE>This tool helps to view pages of PDF:
  - Each page is displayed as an image.
  - Texts can be extracted from pages.
     If PDF file only includes images, then no text can be extracted.
@@ -28,46 +28,46 @@
  - OCR(Text Recognition) can be done against the converted image.
 
 Notice, there are 2 types of PDF files:
- - "Editable PDF" is composed of images and texts which can be updated and extracted as elements.  
- - "Scanned PDF" is composed of images, and only images can be updated and extracted. 
-Texts in images can not be changed and extracted, but can be recognized by OCR technique.</PRE>
+ - &quot;Editable PDF&quot; is composed of images and texts which can be updated and extracted as elements.  
+ - &quot;Scanned PDF&quot; is composed of images, and only images can be updated and extracted. 
+Texts in images can not be changed and extracted, but can be recognized by OCR technique.</CODE></PRE>
     <H3>Edit Markdown</H3>
-    <PRE>This tool helps to edit Markdown file(MD):
+<PRE><CODE>This tool helps to edit Markdown file(MD):
 -  Charset and Line Break are determined automatically when file is opened. 
--  If loaded incorrently, use "File-Format" to change charset and click button "OK".
+-  If loaded incorrently, use &quot;File-Format&quot; to change charset and click button &quot;OK&quot;.
 -  Corresponding html is converted(Read only).
--  When pages number is larger than 1, modification should be saved before filter strings or locate line/object.</PRE>
+-  When pages number is larger than 1, modification should be saved before filter strings or locate line/object.</CODE></PRE>
     <H3>Edit Html</H3>
-    <PRE>Edit html:
-       - Six formats: "html", "html code","tree", "rich text", "Markdown", "texts".
+<PRE><CODE>Edit html:
+       - Six formats: &quot;html&quot;, &quot;html code&quot;,&quot;tree&quot;, &quot;rich text&quot;, &quot;Markdown&quot;, &quot;texts&quot;.
        - Each format can change the html separately. 
-       - Click button "Synchronize"(F10) to apply updates in current format to other formats.
+       - Click button &quot;Synchronize&quot;(F10) to apply updates in current format to other formats.
        - When save the html, contents in current format are picked, and synchronize to other formats automatically.
        - Option to synchronize automatically when switch format.
-       - Select format and contents to display in menu "Pop".
+       - Select format and contents to display in menu &quot;Pop&quot;.
 
 Notice:
-       - For format "html", option "editable" can be selected.
+       - For format &quot;html&quot;, option &quot;editable&quot; can be selected.
        - When synchronize contents, each format may lose some specific contents in other formats.
-         Especially, format "texts" will discard most of html formats</PRE>
+         Especially, format &quot;texts&quot; will discard most of html formats</CODE></PRE>
     <H3>Snap Html</H3>
-    <PRE>To take the snapshot of page:
- -  Set the value of "loading retry delay" according to your network speed. 
+<PRE><CODE>To take the snapshot of page:
+ -  Set the value of &quot;loading retry delay&quot; according to your network speed. 
     Some page is renderred in lazy way that page contents are loaded while scroll the screen.
  -  Check whether the size of window and font is suitable. Bigger window and font means better snaps.
- -  It is better to close the pop windows. Or else they will be snapped repeatedly.</PRE>
+ -  It is better to close the pop windows. Or else they will be snapped repeatedly.</CODE></PRE>
     <H3>Edit JSON</H3>
-    <PRE>This tool:
+<PRE><CODE>This tool:
   - Parse and handle JSON data, based on JACKSON.
   - Load all data, so it is not suitable for JSON file which holds large amount of data.
   - User can edit JSON in 2 modes:
-         - "Tree". Json Nodes can be added, modified, and deleted.
-         - "Texts"Json data can be changed and parsed in string.
-  - The mode in current tab is called as "current edit mode".
+         - &quot;Tree&quot;. Json Nodes can be added, modified, and deleted.
+         - &quot;Texts&quot;Json data can be changed and parsed in string.
+  - The mode in current tab is called as &quot;current edit mode&quot;.
   - Following buttons work for current edit mode:
-       - Click button "Synchronize"(F10) to apply updates in current edit mode to other modes.
-       - Click button "Save"(CTRL+S or ALT+S) to save updates in current edit mode and do "Synchronize" automatically.
-       - Click button "Menu"(F6) or right click edit area to pop context menu.
+       - Click button &quot;Synchronize&quot;(F10) to apply updates in current edit mode to other modes.
+       - Click button &quot;Save&quot;(CTRL+S or ALT+S) to save updates in current edit mode and do &quot;Synchronize&quot; automatically.
+       - Click button &quot;Menu&quot;(F6) or right click edit area to pop context menu.
 
 Composition of JSON:
   - String: Set of unicode characters and enclosed by double quotes
@@ -79,122 +79,122 @@ Composition of JSON:
   - Object:
            { Field1, Field2, ... }
   - Array:
-           [ Value1, Value2, ... ]</PRE>
+           [ Value1, Value2, ... ]</CODE></PRE>
     <H3>Edit XML</H3>
-    <PRE>This tool helps to edit XML
+<PRE><CODE>This tool helps to edit XML
   - Parse and handle XML data, based on DOM model of JDK.
   - Load all data, so it is not suitable for XML file which holds large amount of data.
   - User can edit XML in 2 modes:
-         - "Tree". XML Nodes can be added, modified, and deleted.
-         - "XML". XML data can be changed and parsed in texts.
-  - The mode in current tab is called as "current edit mode".
+         - &quot;Tree&quot;. XML Nodes can be added, modified, and deleted.
+         - &quot;XML&quot;. XML data can be changed and parsed in texts.
+  - The mode in current tab is called as &quot;current edit mode&quot;.
   - Following buttons work for current edit mode:
-       - Click button "Synchronize"(F10) to apply updates in current edit mode to other modes.
-       - Click button "Save"(CTRL+S or ALT+S) to save updates in current edit mode and do "Synchronize" automatically.
-       - Click button "Menu"(F6) or right click edit area to pop context menu.</PRE>
+       - Click button &quot;Synchronize&quot;(F10) to apply updates in current edit mode to other modes.
+       - Click button &quot;Save&quot;(CTRL+S or ALT+S) to save updates in current edit mode and do &quot;Synchronize&quot; automatically.
+       - Click button &quot;Menu&quot;(F6) or right click edit area to pop context menu.</CODE></PRE>
     <H3>Edit Text</H3>
-    <PRE>This tool helps to edit text file:
+<PRE><CODE>This tool helps to edit text file:
 -  Charset and Line Break are determined automatically when file is opened. 
--  If loaded incorrently, use "File-Format" to change charset and click button "OK".
+-  If loaded incorrently, use &quot;File-Format&quot; to change charset and click button &quot;OK&quot;.
 -  Texts are encoded with current character set and display in right pane. (Read only)
 -  When pages number is larger than 1, modification should be saved before filter strings or locate line/object.
--  Each line break is counted as 1 character.</PRE>
+-  Each line break is counted as 1 character.</CODE></PRE>
     <H3>Charset</H3>
-    <PRE>When BOM is detected in file, its charset is definiate</PRE>
+<PRE><CODE>When BOM is detected in file, its charset is definiate</CODE></PRE>
     <H3>BOM</H3>
-    <PRE>BOM(Byte Order Marks) is 2 or 3 bytes in head of the file for UTF-16 or UTF-32.
-Some UTF-8 files have BOM written by some Windows programs which can confuse other platforms.</PRE>
+<PRE><CODE>BOM(Byte Order Marks) is 2 or 3 bytes in head of the file for UTF-16 or UTF-32.
+Some UTF-8 files have BOM written by some Windows programs which can confuse other platforms.</CODE></PRE>
     <H3>Find/Replace - Texts</H3>
-    <PRE>About find/replace:
-- "Find Next"/"Find Previous"/"Replace"  are from current cursor. 
-- "Count"/"Replace All" are for whole document and from the first character.
+<PRE><CODE>About find/replace:
+- &quot;Find Next&quot;/&quot;Find Previous&quot;/&quot;Replace&quot;  are from current cursor. 
+- &quot;Count&quot;/&quot;Replace All&quot; are for whole document and from the first character.
 - Find string and Replace string can be multiple lines.
 - Each line break is counted as one character.
 
 Due to limitation of algorithm, to find regular expression in pages，
-assume maximum length of matched string is less than 1/16 of current JVM available memory.</PRE>
+assume maximum length of matched string is less than 1/16 of current JVM available memory.</CODE></PRE>
     <H3>Find/Replace - Bytes</H3>
-    <PRE>About find/replace:
-- "Find Next"/"Find Previous"/"Replace"  are from current cursor. 
-- "Count"/"Replace All" are for whole document and from the first character.
+<PRE><CODE>About find/replace:
+- &quot;Find Next&quot;/&quot;Find Previous&quot;/&quot;Replace&quot;  are from current cursor. 
+- &quot;Count&quot;/&quot;Replace All&quot; are for whole document and from the first character.
 - Find string and Replace string should be formatted hexadecimal characters, like the page.
   That is, each byte is presented as 3 characters: 2 letters/numbers in upper case and 1 blank.
 
 Due to limitation of algorithm, to find regular expression in pages，
-assume maximum length of matched string is less than 1/16 of current JVM available memory.</PRE>
+assume maximum length of matched string is less than 1/16 of current JVM available memory.</CODE></PRE>
     <H3>Filter lines</H3>
-    <PRE>Include One :                a | b | c
-Include All:                   a & b & c
-Not Include Any:          !( a | b | c) = !a & !b & !c
-Not Include All :           !(a & b & c) = !a | !b | !c</PRE>
-    <H3>Find string in text files</H3>
-    <PRE>Find string can be multiple lines.
-Link breaks in Find string are handled as definition of file's line break.
+<PRE><CODE>Include One :                a | b | c
+Include All:                   a &amp; b &amp; c
+Not Include Any:          !( a | b | c) = !a &amp; !b &amp; !c
+Not Include All :           !(a &amp; b &amp; c) = !a | !b | !c</CODE></PRE>
+    <H3>Find string in text files in Batch</H3>
+<PRE><CODE>Find string can be multiple lines.
+Link breaks in Find string are handled as definition of file&#39;s line break.
 
 Due to limitation of algorithm, to find regular expression in pages，
-assume maximum length of matched string is less than 1/16 of current JVM available memory.</PRE>
-    <H3>Replace string in text files</H3>
-    <PRE>Find string and replace string can be multiple lines.
-Link breaks in Find string and Replace string are handled as definition of file's line break.
+assume maximum length of matched string is less than 1/16 of current JVM available memory.</CODE></PRE>
+    <H3>Replace string in text files in Batch</H3>
+<PRE><CODE>Find string and replace string can be multiple lines.
+Link breaks in Find string and Replace string are handled as definition of file&#39;s line break.
 
 Due to limitation of algorithm, to find regular expression in pages，
-assume maximum length of matched string is less than 1/16 of current JVM available memory.</PRE>
-    <H3>Convert Text To Html</H3>
-    <PRE>Convert and paste texts in system clipboard:
-- Replace all "&" as "&amp;".
-- Replace all "\"" as "&quot;".
-- Replace all "<" as "&lt;".
-- Replace all ">" as "&gt;".
-- Replace all "©" as "&copy;".
-- Replace all "®" as "&reg;".
-- Replace all "™" as "&trade;".
-- Replace all blanks as "&nbsp;".
-- Append "<BR>" in end of each line.</PRE>
-    <H3>Find bytes in files</H3>
-    <PRE>
+assume maximum length of matched string is less than 1/16 of current JVM available memory.</CODE></PRE>
+    <H3>Convert Text To Html in Batch</H3>
+<PRE><CODE>Convert and paste texts in system clipboard:
+- Replace all &quot;&amp;&quot; as &quot;&amp;amp;&quot;.
+- Replace all &quot;\&quot;&quot; as &quot;&amp;quot;&quot;.
+- Replace all &quot;&lt;&quot; as &quot;&amp;lt;&quot;.
+- Replace all &quot;&gt;&quot; as &quot;&amp;gt;&quot;.
+- Replace all &quot;&copy;&quot; as &quot;&amp;copy;&quot;.
+- Replace all &quot;&reg;&quot; as &quot;&amp;reg;&quot;.
+- Replace all &quot;&trade;&quot; as &quot;&amp;trade;&quot;.
+- Replace all blanks as &quot;&amp;nbsp;&quot;.
+- Append &quot;&lt;BR&gt;&quot; in end of each line.</CODE></PRE>
+    <H3>Find bytes in files in Batch</H3>
+<PRE><CODE>
 The Find string should be formatted hexadecimal characters.
 That is, each byte is presented as 3 characters: 2 letters/numbers in upper case and 1 blank.
 
 Due to limitation of algorithm, to find regular expression in pages，
-assume maximum length of matched string is less than 1/16 of current JVM available memory.</PRE>
+assume maximum length of matched string is less than 1/16 of current JVM available memory.</CODE></PRE>
     <H3>Text in MyBox Clipboard</H3>
-    <PRE>Double click item or click button "Paste" to paste into target</PRE></BR>
-    <PRE>If "No duplication" is checked:
+<PRE><CODE>Double click item or click button &quot;Paste&quot; to paste into target</CODE></PRE></BR>
+<PRE><CODE>If &quot;No duplication&quot; is checked:
  - New arrived text is checked whether same as an existed item.
    If existed, no new item is added. The existed item is updated as new time.
- - All existed items are not checked whether dulpicated.</PRE>
+ - All existed items are not checked whether dulpicated.</CODE></PRE>
     <H3>View Word - Html/Text Mode</H3>
-    <PRE>This tool helps to view Word file:
--  File ".doc"(Word 97) is converted as html(Most of formats kept).
--  File ".docx"(Word 2007) is converted as text(Formats lost).</PRE>
+<PRE><CODE>This tool helps to view Word file:
+-  File &quot;.doc&quot;(Word 97) is converted as html(Most of formats kept).
+-  File &quot;.docx&quot;(Word 2007) is converted as text(Formats lost).</CODE></PRE>
 
 <H1>Image Tools</H1>
     <H3>Edit image</H3>
-    <PRE>This tool helps to edit an image.
-Image is handled in 24bit RGB or 32bit ARGB of Color Space "sRGB" even when it is changed as gray or black-white.
-If need to  change color space or compress image file, run "Save As"(F5 or CTRL+B or ALT+B).
+<PRE><CODE>This tool helps to edit an image.
+Image is handled in 24bit RGB or 32bit ARGB of Color Space &quot;sRGB&quot; even when it is changed as gray or black-white.
+If need to  change color space or compress image file, run &quot;Save As&quot;(F5 or CTRL+B or ALT+B).
 
-Set "Load width" to view the image in limited pixels.</PRE>
+Set &quot;Load width&quot; to view the image in limited pixels.</CODE></PRE>
     <H3>Edit SVG(Scalable Vector Graphics)</H3>
-    <PRE>This tool helps to edit SVG(Scalable Vector Graphics):
+<PRE><CODE>This tool helps to edit SVG(Scalable Vector Graphics):
   - Parse and handle SVG data, based on Apache Batik.
   - Load all data, so it is not suitable for SVG file which holds large amount of data.
   - User can edit SVG in 2 modes:
-         - "Tree". SVG Nodes can be added, modified, and deleted.
-         - "XML". SVG data can be changed and parsed in texts.
-  - The mode in current tab is called as "current edit mode".
+         - &quot;Tree&quot;. SVG Nodes can be added, modified, and deleted.
+         - &quot;XML&quot;. SVG data can be changed and parsed in texts.
+  - The mode in current tab is called as &quot;current edit mode&quot;.
   - Following buttons work for current edit mode:
-       - Click button "Synchronize"(F10) to apply updates in current edit mode to other modes.
-       - Click button "Save"(CTRL+S or ALT+S) to save updates in current edit mode and do "Synchronize" automatically.
-       - Click button "Menu"(F6) or right click edit area to pop context menu.
+       - Click button &quot;Synchronize&quot;(F10) to apply updates in current edit mode to other modes.
+       - Click button &quot;Save&quot;(CTRL+S or ALT+S) to save updates in current edit mode and do &quot;Synchronize&quot; automatically.
+       - Click button &quot;Menu&quot;(F6) or right click edit area to pop context menu.
 
-Known issue: MyBox may crash when the SVG data contains invalid format or contents.</PRE>
+Known issue: MyBox may crash when the SVG data contains invalid format or contents.</CODE></PRE>
     <H3>Image quantization</H3>
-    <PRE>Technique of reducing distinct colors in image is called "Color Quantization".
+<PRE><CODE>Technique of reducing distinct colors in image is called &quot;Color Quantization&quot;.
 Different algorithms can be selected for different purposes: 
   - RGB Uniform is fastest and good enough for 256 colors quantization of most images.
-  - K-Means Clustering is good for calculating "most different" colors in image.
-  - Popularity is good for calculating "most occurred" colors in image.
+  - K-Means Clustering is good for calculating &quot;most different&quot; colors in image.
+  - Popularity is good for calculating &quot;most occurred&quot; colors in image.
 
 The basical principle：
   - Map colors from RGB(256*256*256) or HSB(360*100*100) to colors set of defined size(target palette).
@@ -203,33 +203,33 @@ The basical principle：
      calculation is run against this colors set.
 
 Options:
-  - Since color has 3 dimensions, channels' weights can be balanced to get better mapping.  
-  - "Dithering" is to optimize the result of Color Quantization. 
+  - Since color has 3 dimensions, channels&#39; weights can be balanced to get better mapping.  
+  - &quot;Dithering&quot; is to optimize the result of Color Quantization. 
   - The strategies to pick colors for target palette: 
-       - "center color" may adjust the quality of the result, but may generate new colors not in original image. 
-       - "first color" only take original colors in original image.
+       - &quot;center color&quot; may adjust the quality of the result, but may generate new colors not in original image. 
+       - &quot;first color&quot; only take original colors in original image.
 
 Colors number of the result may be different from the expected value:
 - When RGB/HSB Uniform makes the palette, the cube size may be larger than target size.
-- When source image includes fewer colors, the result size may be less than target size.</PRE>
+- When source image includes fewer colors, the result size may be less than target size.</CODE></PRE>
     <H3>Dithering</H3>
-    <PRE>Dithering is a technique to diffuse quantization error to avoid color banding.
-It may improve image quality after color quantization(Reduce colors in palette).</PRE>
+<PRE><CODE>Dithering is a technique to diffuse quantization error to avoid color banding.
+It may improve image quality after color quantization(Reduce colors in palette).</CODE></PRE>
     <H3>Color matching</H3>
-    <PRE>How to match colors: 
-1) When difference of two colors, that is called "Color Distance", is less than the threshold, the colors are "matched".
+<PRE><CODE>How to match colors: 
+1) When difference of two colors, that is called &quot;Color Distance&quot;, is less than the threshold, the colors are &quot;matched&quot;.
 2) Multiple algorithms can be selected to calculate color distance. Some are more accurate while some are less costed. 
 3) Weights can be set for some algorithms. Notice whether they are positive or negative.
-4) When compare an image pixel with colors list, their relationship is "OR", 
-which means result is TRUE when the pixel matches any color in the list.</PRE>
+4) When compare an image pixel with colors list, their relationship is &quot;OR&quot;, 
+which means result is TRUE when the pixel matches any color in the list.</CODE></PRE>
     <H3>Premultiplied alpha</H3>
-    <PRE>Some image formats like png/tiff save pixels opacity in separated Alpha channel, called "Straight Alpha".
-"Premultiplied Alpha" is that RGB channels are premultiplied by alpha value, 
+<PRE><CODE>Some image formats like png/tiff save pixels opacity in separated Alpha channel, called &quot;Straight Alpha&quot;.
+&quot;Premultiplied Alpha&quot; is that RGB channels are premultiplied by alpha value, 
 by which image formats like jpg/bmp without Alpha channel can make effect of pixels opacity too.
 Premultiplied Alpha will change values of RGB channels and image can not be recovered 
-if the alpha value is missed later. So do not use it if the image should not be changed.</PRE>
+if the alpha value is missed later. So do not use it if the image should not be changed.</CODE></PRE>
     <H3>Thresholding</H3>
-    <PRE>The color components of the destination image will contain either the small value or the big value.
+<PRE><CODE>The color components of the destination image will contain either the small value or the big value.
 For example, when the small value is 0 and the big value 255, after processed, 
 the red, green, and blue values of the pixels will be either 0 or 255. 
 Thus, the processed image can only contain the following colors:
@@ -240,9 +240,9 @@ Thus, the processed image can only contain the following colors:
     blue (red = 0, green = 0, blue = 255)
     yellow (red = 255, green = 255, blue = 0)
     magenta (red = 255, green = 0, blue = 255)
-    cyan (red = 0, green = 255, blue = 255)</PRE>
+    cyan (red = 0, green = 255, blue = 255)</CODE></PRE>
     <H3>Contrast</H3>
-    <PRE>To change contrast of image:
+<PRE><CODE>To change contrast of image:
 - Object can be: Saturation, Brightness, or Gray.
 - Algorithm can be: 
        - Histogram Equalization:
@@ -250,7 +250,7 @@ Thus, the processed image can only contain the following colors:
              - Calcualte new object values as normal distribution.
              - Replace object values as new ones.
        - Histogram Stretching:
-             - Input parameters: "Pixels threshold" and "Percentage of pixels".
+             - Input parameters: &quot;Pixels threshold&quot; and &quot;Percentage of pixels&quot;.
              - Count histogram of object values: X-axis shows object values and Y-axis shows pixels number.
              - Calcualte locations to truncate values in both left side and right side of X-axis. The condition is: 
                 Pixels number(y) is less than the given threshold, 
@@ -260,13 +260,13 @@ Thus, the processed image can only contain the following colors:
                      - Set pixels truncated in right side as maximum value of the object.
                      - Set pixels untruncated in middle as normalized values based on truncate locations.
        - Histogram Shifting:
-             - Input parameter: "Offset of object value".
+             - Input parameter: &quot;Offset of object value&quot;.
              - Count histogram of object values: X-axis shows object values and Y-axis shows pixels number.
              - Calcualte new object values by offset.
              - Replace object values as new ones.
-- Transparent pixels are skipped: They are not involved in statistic and not changed.</PRE>
+- Transparent pixels are skipped: They are not involved in statistic and not changed.</CODE></PRE>
     <H3>Shear</H3>
-    <PRE>Following affine transform can shear an image:
+<PRE><CODE>Following affine transform can shear an image:
      tx = x + rx * y
      ty = x * ry + y
 Parameters：
@@ -279,29 +279,58 @@ Parameters：
 
 Notice, following values will map image(2D) to line(1D) and be invalid:
 1) rx=1   ry=1 
-2) rx=-1   ry=-1</PRE>
+2) rx=-1   ry=-1</CODE></PRE>
+    <H3>Liquify</H3>
+<PRE><CODE>This tool distorts image pixels:
+    Push: Move pixels along drag direction.
+    Expand / Shrink: Push pixels outward or squeeze inward. 
+              Displacement Power controls intensity, recommended 0.2‑0.6.
+    Rotate: Rotate pixels inside brush area. 
+              Rotate Power controls twist intensity, recommended 0.3‑0.7.
+    Turbulence: Add random fine perturbations, result varies each run. 
+              Turbulence Power recommended 0.1‑0.35. 
+              Noise Frequency controls texture density. 
+              Octaves controls detail richness, recommended 2‑4.
+Parameters:
+    Coordinates: Stroke start‑end positions. 
+             Use same coordinates for single‑point painting. 
+    Brush Radius: Working range of brush in pixels. 
+             Recommended 20‑200. Larger value covers wider area.
+    Stroke Step: Sampling interval for dragging strokes. 
+             Recommended 5‑40. Smaller value makes drag smoother but slower.
+    Distortion Strength: Global strength limit shared by all tools. 
+             0＜value≤1, recommended 0.3‑0.8. Larger value produces stronger distortion.
+    Strength Threshold: Filter faint peripheral distortion to improve performance. 
+              Recommended 0.02‑0.08. Too high value causes hard‑edged artifacts.
+    Falloff Algorithm: Controls intensity decay from brush center to edge. 
+    Brush Hardness: Only valid for PS_LIKE. 
+              0 = fully feathered, 1 = solid hard core. Recommended 0.2‑0.7.
+    Sampling Algorithm: Pixel interpolation after deformation. 
+    Edge Mode: Handling for out‑of‑image pixels.
+
+More details will be shown in pop window when click the tips icon.</CODE></PRE>
     <H3>Repeat/Tile Image</H3>
-    <PRE>This tool helps to make background/texture image:
+<PRE><CODE>This tool helps to make background/texture image:
 - Select an image as the cell of repeating.
 - Select the repeating type:
         - Repeat the cell with horizontal number and vertical number.
         - Tile the cell into width and height of canvas.
 - Set interval between cells. Negative value may make effect of interleave.
-- Set margins of target image.</PRE>
-    <H3>Sample Image</H3>
-    <PRE>This function reduces the pixels of an image:
+- Set margins of target image.</CODE></PRE>
+    <H3>Sample/crop Image</H3>
+<PRE><CODE>This function reduces the pixels of an image:
   - Resize and move the rectangle to define the region to pick.
   - Set the width scale and the height scale against the selected region.
 
 When an image file includes too many pixels and loaded as sampled image, 
-this function handles the original image in file instead of the loaded image in memory.</PRE>
+this function handles the original image in file instead of the loaded image in memory.</CODE></PRE>
     <H3>Split Image</H3>
-    <PRE>This function separates an image as multiple parts.
+<PRE><CODE>This function separates an image as multiple parts.
 
 When an image file includes too many pixels and loaded as sampled image, 
-this function handles the original image in file instead of the loaded image in memory.</PRE>
+this function handles the original image in file instead of the loaded image in memory.</CODE></PRE>
     <H3>Edit Images List</H3>
-    <PRE>This tool is to edit images list:
+<PRE><CODE>This tool is to edit images list:
 - Add following:
       - Animated gif file. All frames are  added into list. 
       - Multiple-frames tif file. All frames are added into list. 
@@ -319,9 +348,9 @@ this function handles the original image in file instead of the loaded image in 
    - Merge items as a multiple-frames tif file.
    - Merge items as an animated gif  file.
    - Merge items as a PDF file.
-   - Merge items as a PPT file.</PRE>
+   - Merge items as a PPT file.</CODE></PRE>
     <H3>Play Images List</H3>
-    <PRE>This tool displays images frame by frame:
+<PRE><CODE>This tool displays images frame by frame:
 - Following types of file can be played:
     - Animated gif file
     - Multiple-frames tif file 
@@ -331,15 +360,15 @@ this function handles the original image in file instead of the loaded image in 
 - Set options:
      - Frames range to display.
      - Width of images to load.
-     - Dpi  for images in PDF.</PRE>
+     - Dpi  for images in PDF.</CODE></PRE>
     <H3>Character Recognition in Image</H3>
-    <PRE>OCR engine:
+<PRE><CODE>OCR engine:
 - For win, both embedded and installed tesseract can be selected.
 - For linux and mac, only installed tesseract can be used.
 
 OCR data files path:
 - Can be set as any path which can be read.
-- If tesseract is installed, suggest to set as its subdirectory "tessdata".
+- If tesseract is installed, suggest to set as its subdirectory &quot;tessdata&quot;.
 - MyBox includes following data files and will copy them to this path if it has not them:
         chi_sim.traineddata                     Simplified Chinese
         chi_sim_vert.traineddata             Simplified Chinese - vertical
@@ -351,105 +380,105 @@ OCR data files path:
    Copying will fail if your account can not write the path. 
    And these files only work with tesseract version 4.* and version 5.*.
 	
-Notice:  When use embedded engine, it is better that name of file/path is pure English to avoid failure.</PRE></BR>
-    <PRE>The based OCR library itself includes preprocesses like binarization.
-Sometime it is better to have orginal image recognized directly.</PRE>
+Notice:  When use embedded engine, it is better that name of file/path is pure English to avoid failure.</CODE></PRE></BR>
+<PRE><CODE>The based OCR library itself includes preprocesses like binarization.
+Sometime it is better to have orginal image recognized directly.</CODE></PRE>
     <H3>Extract alpha channel from image</H3>
-    <PRE>Two files will be generated for each source file:
-  "xxxxx_alpha.png" which only holds alpha channel of original file in PNG format. 
-  "xxxxx_noAlpha.yyy" which only holds RGB channels of original file in selected format.</PRE>
-    <H3>Convert image to SVG</H3>
-    <PRE>For large image, much CPU, memory, and time may be cost and large file may be generated.</PRE>
+<PRE><CODE>Two files will be generated for each source file:
+  &quot;xxxxx_alpha.png&quot; which only holds alpha channel of original file in PNG format. 
+  &quot;xxxxx_noAlpha.yyy&quot; which only holds RGB channels of original file in selected format.</CODE></PRE>
+    <H3>Convert image to SVG in Batch</H3>
+<PRE><CODE>For large image, much CPU, memory, and time may be cost and large file may be generated.</CODE></PRE>
     <H3>Images in System Clipboard</H3>
-    <PRE>When "Start" is clicked, the tool will monitor images in system clipboard and save/display them.
+<PRE><CODE>When &quot;Start&quot; is clicked, the tool will monitor images in system clipboard and save/display them.
 
-Images in system clipboard come from screenshots or pictures generated by softwares like operation "CTRL+c".
+Images in system clipboard come from screenshots or pictures generated by softwares like operation &quot;CTRL+c&quot;.
 
 On Windows, shortcuts to make screenshots:
-"PrintScreen"                            Make snapshot of full screen.
-"Alt+PrintScreen"                     Make snapshot of current active window.
+&quot;PrintScreen&quot;                            Make snapshot of full screen.
+&quot;Alt+PrintScreen&quot;                     Make snapshot of current active window.
 
 On Linux, shortcuts to make screenshots:
-"Ctrl+PrintScreen"                            Make snapshot of full screen.
-"Ctrl+Alt+PrintScreen"                     Make snapshot of current active window.
-"Shift+Ctrl+PrintScreen"                  Make snapshot of selected area.
+&quot;Ctrl+PrintScreen&quot;                            Make snapshot of full screen.
+&quot;Ctrl+Alt+PrintScreen&quot;                     Make snapshot of current active window.
+&quot;Shift+Ctrl+PrintScreen&quot;                  Make snapshot of selected area.
 
 On Mac, shortcuts to make screenshots:
-"Command+Control+Shift+3"                             Make snapshot of full screen.
-"Command+Control+Shift+4"                             Make snapshot of selected area.
-"Command+Control+Shift+4+Spacebar"            Make snapshot of current active window.</PRE>
+&quot;Command+Control+Shift+3&quot;                             Make snapshot of full screen.
+&quot;Command+Control+Shift+4&quot;                             Make snapshot of selected area.
+&quot;Command+Control+Shift+4+Spacebar&quot;            Make snapshot of current active window.</CODE></PRE>
     <H3>Manage Colors</H3>
-    <PRE>This tool is to manage colors and palettes:
+<PRE><CODE>This tool is to manage colors and palettes:
 -  Same color can have different names and orders in different palettes.
       - Name and order number of colors can be edited in the table.
-      - "Order number" is a float value and can have decimal.
+      - &quot;Order number&quot; is a float value and can have decimal.
          Example, when assign 5.5 to a color, then it is inserted between the colors with numbers of 5 and 6.
       - Drag-drop colors in palette can adjust their orders too.
-      - Click button "Trim order numbers in palette" to rewrite them in step "1.0f".
--  Definitons of colors are saved in list of "All Colors" actually:
-      - When delete palette or delete colors from palette, the color definition is not deleted and is still in "All Colors".
-      - When delete a color in "All Colors", its definition is removed and it is deleted from all palettes.
+      - Click button &quot;Trim order numbers in palette&quot; to rewrite them in step &quot;1.0f&quot;.
+-  Definitons of colors are saved in list of &quot;All Colors&quot; actually:
+      - When delete palette or delete colors from palette, the color definition is not deleted and is still in &quot;All Colors&quot;.
+      - When delete a color in &quot;All Colors&quot;, its definition is removed and it is deleted from all palettes.
       - Same color can be in different palettes and can be duplicated in same palette.
 -  When import colors from a file:
-      - It should include column "rgba" or "rgb". 
-        That is, the file can have only one column which should be either "rgba" or "rgb".
-      - The file can include column "name".</PRE>
+      - It should include column &quot;rgba&quot; or &quot;rgb&quot;. 
+        That is, the file can have only one column which should be either &quot;rgba&quot; or &quot;rgb&quot;.
+      - The file can include column &quot;name&quot;.</CODE></PRE>
     <H3>Draw Chromaticity Diagram</H3>
-    <PRE>User can input/paste values or open file to load spectrum data.
+<PRE><CODE>User can input/paste values or open file to load spectrum data.
 User data will be validated, calculated and displayed in table automatically, as following rulers:
    - File can include comments or be in some type of format. 
    - Following characters among data are ignored and skipped: 
-               " ,  |  {  }  [  ]  \t '
+               &quot; ,  |  {  }  [  ]  \t &#39;
    - Each valid data item should be in same row and includes following 4 values in its front: 
 	Wave-Length     X      Y       Z
       Other data in rows will be ignored. That is, only first 4 values in each row will be read)
-   - "Wave-Length" should be integer and unit is "nm". X/Y/Z are tristimulus values in double.
+   - &quot;Wave-Length&quot; should be integer and unit is &quot;nm&quot;. X/Y/Z are tristimulus values in double.
      Example of a valid data row:
                435	0.3285	0.01684	1.62296	
    - The data should be already adapted to CIE Illuminant D50.
 
-Validated user data can be display in the Chromaticity Diagram, to compare with standard data.</PRE>
+Validated user data can be display in the Chromaticity Diagram, to compare with standard data.</CODE></PRE>
     <H3>Edit ICC profile</H3>
-    <PRE>Decoding/encoding as ICC specification v4.3.
+<PRE><CODE>Decoding/encoding as ICC specification v4.3.
 Only part of tags are decoded and can be edited. 
 Tags which are not decoded or not editable will keep their original values when save.
 
-"Maximum items for each data to decode" can be set to avoid low performance when load many data.
-Items beyond this limitation will be truncated when display.</PRE>
+&quot;Maximum items for each data to decode&quot; can be set to avoid low performance when load many data.
+Items beyond this limitation will be truncated when display.</CODE></PRE>
 
 <H1>Network Tools</H1>
     <H3>Download Htmls</H3>
-    <PRE>Following steps are suggested:
+<PRE><CODE>Following steps are suggested:
 1) Set options.
 2) Input or paste a web address.
 3) The first level links in the web address will be listed for you to select and download.
 4) Select useful links. Nonsense links can create unwanted files and disturb final path index.
 5) If path index and merged PDF is required, it is important to make files named in correct order.
     For selected links, 
-       - Use function "Set subdirectory name" to make subdirectory's name reasonbale.
-       - Use functions "Set link name/title/address as file name" to make filenames meaningful.
-       - Use function "Add order number before filename" to help filenames ordered.
-    MyBox can order names like "xxx9", "xxx36", "xxx157" correctly.  
+       - Use function &quot;Set subdirectory name&quot; to make subdirectory&#39;s name reasonbale.
+       - Use functions &quot;Set link name/title/address as file name&quot; to make filenames meaningful.
+       - Use function &quot;Add order number before filename&quot; to help filenames ordered.
+    MyBox can order names like &quot;xxx9&quot;, &quot;xxx36&quot;, &quot;xxx157&quot; correctly.  
 6) Download the selected links. Monitor their status. Put failed links back in download queue.
 
 To order the table rows:
 1) Click column header for ascending order by this column. 
 2) Click column header again for descending order by this column.
 3) Click column header for thrid time to cancel ordering of this column.
-4) Press SHIFT and click more column headers to order by multiple columns.</PRE>
+4) Press SHIFT and click more column headers to order by multiple columns.</CODE></PRE>
     <H3>Encode/Decode URL</H3>
-    <PRE>This tool helps to convert a string from/to the application/x-www-form-urlencoded MIME format. 
+<PRE><CODE>This tool helps to convert a string from/to the application/x-www-form-urlencoded MIME format. 
 
 The following rules are applied for encoding:
-    - The alphanumeric characters "a" through "z", "A" through "Z" and "0" through "9" remain the same.
-    - The special characters ".", "-", "*", and "_" remain the same.
-    - The space character "   " is converted into a plus sign "+".
+    - The alphanumeric characters &quot;a&quot; through &quot;z&quot;, &quot;A&quot; through &quot;Z&quot; and &quot;0&quot; through &quot;9&quot; remain the same.
+    - The special characters &quot;.&quot;, &quot;-&quot;, &quot;*&quot;, and &quot;_&quot; remain the same.
+    - The space character &quot;   &quot; is converted into a plus sign &quot;+&quot;.
     - All other characters are unsafe and are first converted into one or more bytes using some encoding scheme. 
-      Then each byte is represented by the 3-character string "%xy", where xy is the two-digit hexadecimal representation of the byte.
+      Then each byte is represented by the 3-character string &quot;%xy&quot;, where xy is the two-digit hexadecimal representation of the byte.
 
-Decoding does reverse conversion.</PRE>
+Decoding does reverse conversion.</CODE></PRE>
     <H3>Query DNS in batch</H3>
-    <PRE>Steps to change DNS configuration:
+<PRE><CODE>Steps to change DNS configuration:
 -  Query mapping between IPs and hosts.
 -  Edit system hosts file. Need administrator privileges.
 -  Flush DNS cache:
@@ -461,28 +490,28 @@ Decoding does reverse conversion.</PRE>
         - On mac, run one of following commands:
                      lookupd -flushcache
                      type dscacheutil -flushcache 
-                     sudo killall -HUP mDNSResponder</PRE>
+                     sudo killall -HUP mDNSResponder</CODE></PRE>
     <H3>Snap Weibo</H3>
-    <PRE>This tool is to snap pictures and contents of any acount in weibo.com:
+<PRE><CODE>This tool is to snap pictures and contents of any acount in weibo.com:
   - Webview need be initialized for this website, which starts when the tool is run at first time.
-     If you miss this step or the tool does not work, click left buton "SSL" to do this.
+     If you miss this step or the tool does not work, click left buton &quot;SSL&quot; to do this.
   - About the address of a weibo account:
-        - It is the string before "?" in the address of weibo main page.
+        - It is the string before &quot;?&quot; in the address of weibo main page.
         - How to get the address of weibo main page?
-          In web browser, visit someone's weibo address and click "Main page" in the page.
-          The address will be shown in browser's address input. Copy it here and delete string after "?" and "?".
-        - Notice, nick address is NOT the true address. Example "博物杂志" has its nick address 
-                "https://weibo.com/bowu"
-          But its valid address is actual "https://weibo.com/p/1002061195054531".</PRE>
+          In web browser, visit someone&#39;s weibo address and click &quot;Main page&quot; in the page.
+          The address will be shown in browser&#39;s address input. Copy it here and delete string after &quot;?&quot; and &quot;?&quot;.
+        - Notice, nick address is NOT the true address. Example &quot;博物杂志&quot; has its nick address 
+                &quot;https://weibo.com/bowu&quot;
+          But its valid address is actual &quot;https://weibo.com/p/1002061195054531&quot;.</CODE></PRE>
 
 <H1>Data Tools</H1>
     <H3>Column</H3>
-    <PRE>   - "Format" only works for display.
+<PRE><CODE>   - &quot;Format&quot; only works for display.
       Values will not be formated automatically when data are edited.
-   - "To invalid value" only works for display and calculation.
-      Invalid values will not be handled automatically when data are edited.</PRE>
+   - &quot;To invalid value&quot; only works for display and calculation.
+      Invalid values will not be handled automatically when data are edited.</CODE></PRE>
     <H3>Manage Data</H3>
-    <PRE>This tool manages following objects:
+<PRE><CODE>This tool manages following objects:
 - Data Files
       - Record is created/updated when csv/excel/texts data file is opened by its editor.
       - Data are saved in data file.
@@ -498,10 +527,10 @@ Decoding does reverse conversion.</PRE>
 - Data Tables
       - Records are maintained by Data Tables Manager.
       - Data are saved in MyBox database tables.
-      - Deleting record of data table will delete data of this data table.</PRE>
+      - Deleting record of data table will delete data of this data table.</CODE></PRE>
     <H3>Database Table</H3>
-    <PRE>This tool is to manage and edit data tables in database:
-- Names of tables and columns should satisfy "Limitations of SQL identifer".
+<PRE><CODE>This tool is to manage and edit data tables in database:
+- Names of tables and columns should satisfy &quot;Limitations of SQL identifer&quot;.
 - After database table is created:
      - Definition of primary keys can not be changed and deleted.
      - Definition of other columns can be added and deleted but can not be changed..
@@ -509,15 +538,15 @@ Decoding does reverse conversion.</PRE>
 - To string values, multiple lines can be edited and saved:
      - When the value is single line(not include line break):
            - Text field is shown when click the data cell.
-           - Write "\n" as line break in the value  and commit the change(return or click other place).
+           - Write &quot;\n&quot; as line break in the value  and commit the change(return or click other place).
      - When the value includes line breaks:
            - Text area is shown when click the data cell.
            - Write the text in multiple lines directly.
-- Data can be queried by SQL.</PRE>
+- Data can be queried by SQL.</CODE></PRE>
     <H3>SQL identifier</H3>
-    <PRE>Limitations of SQL identifier:
+<PRE><CODE>Limitations of SQL identifier:
 - Maximum length is 128.
-- "Ordinary identifier":
+- &quot;Ordinary identifier&quot;:
        - Not surrounded by double quotation marks.
               - Must begin with a letter.
               - Contains only letters, underscore characters (_), and digits.
@@ -526,45 +555,45 @@ Decoding does reverse conversion.</PRE>
        - It is converted as uppercase when saved in database.
        - It is case-insensitive when referred in SQL statement.
          Example, AbC is same as abc and aBC.
-- "Delimited identifier":
+- &quot;Delimited identifier&quot;:
        - Surrounded by double quotation marks.
        - Can contain any characters.
        - It is saved as string inside the double quotations in database.
        - It should be surrounded by double quotations when referred in SQL statement, 
          except for following:  It only includes upper case letters and underscores.
-         Example, "AbC" is different from AbC or "ABC" while "ABC" is same as ABC and abc.
+         Example, &quot;AbC&quot; is different from AbC or &quot;ABC&quot; while &quot;ABC&quot; is same as ABC and abc.
 
-When MyBox create name of table/column: The name will be quoted if it includes invalid character.</PRE>
+When MyBox create name of table/column: The name will be quoted if it includes invalid character.</CODE></PRE>
     <H3>XY chart</H3>
-    <PRE>Draw XY charts as selected data:
-- Select a column as "Category" to define data names.
-- Select several columns as "Value" to define data numbers.
+<PRE><CODE>Draw XY charts as selected data:
+- Select a column as &quot;Category&quot; to define data names.
+- Select several columns as &quot;Value&quot; to define data numbers.
    Different value series are shown in different colors or shapes. 
 - Bar Chart:
-       - Represents data size with bars' heights.
-       - "Category" column is always counted as strings.
+       - Represents data size with bars&#39; heights.
+       - &quot;Category&quot; column is always counted as strings.
 - Line Chart:
        - Represents data trend with lines connecting points.
-       - "Category" column can be counted as strings or numbers.
+       - &quot;Category&quot; column can be counted as strings or numbers.
 - Bubble Chart:
        - Represents data size with circles of different radius：
-       - "Category Column" and "Value Column" define coordinates of data.
-       - Select several columns as "Size Columns" to defines data size.
+       - &quot;Category Column&quot; and &quot;Value Column&quot; define coordinates of data.
+       - Select several columns as &quot;Size Columns&quot; to defines data size.
        - All columns should be numbers. Size columns should be non-negative.
 - Scatter Chart:
        - Represents data distribution with symbols.
-       - "Category" column can be counted as strings or numbers.
+       - &quot;Category&quot; column can be counted as strings or numbers.
 - Area Chart:
        - Represents data size with area size.
-       - "Category" column is always counted as strings.</PRE>
+       - &quot;Category&quot; column is always counted as strings.</CODE></PRE>
     <H3>Pie chart</H3>
-    <PRE>Draw pie chart as selected data:
-- Select a column as "Category" to define data names.
-- Select a column as "Value" to define data numbers:
+<PRE><CODE>Draw pie chart as selected data:
+- Select a column as &quot;Category&quot; to define data names.
+- Select a column as &quot;Value&quot; to define data numbers:
 - Data numbers are represented as percentages with a circle divided into segments.
-- Value column should be non-negative.</PRE>
+- Value column should be non-negative.</CODE></PRE>
     <H3>Box-and-whisker chart</H3>
-    <PRE>Box-whisker chart represents data distribution:
+<PRE><CODE>Box-whisker chart represents data distribution:
 - Sort data according to column/row/all in ascending order.
 - Following items can show aggregation and discreteness of data:
         Minimum           Q0 =  in 0%(start) of the data list
@@ -579,9 +608,9 @@ When MyBox create name of table/column: The name will be quoted if it includes i
         Upper extreme outlier line        E4 =  Q3 + 3 * ( Q3 - Q1 )
 - Following values can be referred for discreteness:
         Mean = avarage of the data list
-- Values are calcuated by selected data.</PRE>
+- Values are calcuated by selected data.</CODE></PRE>
     <H3>Comparison bars chart</H3>
-    <PRE>Comparison bars show difference between two series of data.
+<PRE><CODE>Comparison bars show difference between two series of data.
 Bars are calculated by following rulers:
 - If value is zero, no bar
 - When compare as absoluate values:
@@ -594,9 +623,9 @@ Bars are calculated by following rulers:
       minimum_value = minimum_value_of_value_columns
       precentage = （value - minimum_value） / （maximum_value - minimum_value）
       width = maximum_width * precentage
-      color = color_of_column</PRE>
+      color = color_of_column</CODE></PRE>
     <H3>Self comparison bars chart</H3>
-    <PRE>Self comparison bars show difference between data and reference values.
+<PRE><CODE>Self comparison bars show difference between data and reference values.
 Bars are calculated by following rulers:
 - If value is zero, no bar
 - When compare as absoluate values:
@@ -609,69 +638,69 @@ Bars are calculated by following rulers:
       minimum_value = minimum_value_of_column/row/all
       precentage = （value - minimum_value） / （maximum_value - minimum_value）
       width = maximum_width * precentage
-      color = color_of_column</PRE>
+      color = color_of_column</CODE></PRE>
     <H3>XYZ chart</H3>
-    <PRE>Notice: A html file will be generated to display the chart. 
-Pleas make sure your system web browser supports WebGL and does not limit local JavaScript files.</PRE>
+<PRE><CODE>Notice: A html file will be generated to display the chart. 
+Pleas make sure your system web browser supports WebGL and does not limit local JavaScript files.</CODE></PRE>
     <H3>Set Styles / Mark Abnormal Values</H3>
-    <PRE>Manage the list of data styles:
+<PRE><CODE>Manage the list of data styles:
 - Add/Edit/Delete styles.
 - Define conditions to determine which data cells to apply the style:
        - Range of data rows
        - Column names
        - Row filter
          Notice, data of a row number may be changed when some rows are added or deleted. 
-         Example, when insert 2 rows before "row 6", original "row 12" becomes "row 14" while current "row 12" was "row 10". 
-         So "row number" is not right way to locate a specific data row while rows number is changing. 
+         Example, when insert 2 rows before &quot;row 6&quot;, original &quot;row 12&quot; becomes &quot;row 14&quot; while current &quot;row 12&quot; was &quot;row 10&quot;. 
+         So &quot;row number&quot; is not right way to locate a specific data row while rows number is changing. 
          A way to refer sepcial rows is the expression composed of column values.
 - Define values of the style:
        - Font size, colors, bold, etc.
        - More values in format of JavaFx CSS.
 - Define title and sequence number of the style.
 - Set whether the style marks abnormal values.
-- All styles are applied to the data one by one in order of their sequence number.</PRE>
+- All styles are applied to the data one by one in order of their sequence number.</CODE></PRE>
     <H3>Simple linear regression</H3>
-    <PRE>This tool helps to generate data of simple linear regression based on Apache Commons Math:
+<PRE><CODE>This tool helps to generate data of simple linear regression based on Apache Commons Math:
 - Select two column as independent variable and dependent variable.
 - The regression does not store data, so calculation itself has not memory limitation when handle lots of rows.
 - When handle all pages:
-       - If select "Display all data in chart", memory may be out when load many data for chart.
+       - If select &quot;Display all data in chart&quot;, memory may be out when load many data for chart.
        - Else, only data in current page will be displayed in chart while all pages are involved in regression, so there is no memory limitation. 
 - With the linear model, predicted value can be calculated.
-- Points and lines of fitted values can be shown/hidden in the chart.</PRE>
+- Points and lines of fitted values can be shown/hidden in the chart.</CODE></PRE>
     <H3>Simple linear regression - Combination</H3>
-    <PRE>This tool helps to generate data of simple linear regression:
+<PRE><CODE>This tool helps to generate data of simple linear regression:
     - Select some columns as candidates of independent variables.
     - Select some columns as candidates of dependent variables.
     - Select options like decimal scale, alpha, whether include intercept.
-    - When click button "OK", the tool does following:
+    - When click button &quot;OK&quot;, the tool does following:
           - Make pairs from candidates : one as independent variable and another as dependent variable.  
           - Calculate the regression models.
           - Sort the modes by their coefficient of determination(R-Square) in descending order.
-    - Select one model and click button "View" to view its regression data, fitting chart, and residual chart.</PRE>
+    - Select one model and click button &quot;View&quot; to view its regression data, fitting chart, and residual chart.</CODE></PRE>
     <H3>Multiple linear regression</H3>
-    <PRE>This tool helps to generate data of multiple linear regression based on Apache Commons Math:
+<PRE><CODE>This tool helps to generate data of multiple linear regression based on Apache Commons Math:
     - Select some column as independent variables, whose data should be numbers.
     - Select a column as dependent variable, whose data should be numbers.
     - Select whether include intercept.
-    - Click button "OK":
+    - Click button &quot;OK&quot;:
             - Tool normalizes involved data by Z-Score.
             - Tool calculates multiple linear regression by Ordinary Least Squares(OLS).
            - Results include intercept, coefficients, R-Square, adjusted R-Square.
-    - User can input values of independent variables and predict value of dependent variable.</PRE>
+    - User can input values of independent variables and predict value of dependent variable.</CODE></PRE>
     <H3>Multilpe linear regression - Combination</H3>
-    <PRE>This tool helps to generate data of multiple linear regression:
+<PRE><CODE>This tool helps to generate data of multiple linear regression:
     - Select some columns as candidates of independent variables.
     - Select some columns as candidates of dependent variables.
     - Select whether include intercept.
-    - When click button "OK", the tool does following:
+    - When click button &quot;OK&quot;, the tool does following:
           - Make combination of candidates as independent variables and dependent variable .
           - Calculate the regression models.
           - Sort the modes by their adjusted coefficient of determination(R-Square) in descending order.
-    - Select one model and click button "View" to view its regression data.</PRE>
+    - Select one model and click button &quot;View&quot; to view its regression data.</CODE></PRE>
     <H3>Matrix</H3>
     <H4>Plus</H4>
-    <PRE>Example:
+<PRE><CODE>Example:
 A =  a11   a12
         a21   a21
 
@@ -682,9 +711,9 @@ Matrix Plus =
         a11+b11   a12+b12
         a21+b21   a21+b21
 
-Requirement: A and B should have same rows number and columns number</PRE>
+Requirement: A and B should have same rows number and columns number</CODE></PRE>
     <H4>Minus</H4>
-    <PRE>Example:
+<PRE><CODE>Example:
 A =  a11   a12
         a21   a21
 
@@ -695,9 +724,9 @@ Matrix Plus =
         a11-b11   a12-b12
         a21-b21   a21-b21
 
-Requirement: A and B should have same rows number and columns number</PRE>
+Requirement: A and B should have same rows number and columns number</CODE></PRE>
     <H4>Multiply</H4>
-    <PRE>Example:
+<PRE><CODE>Example:
 A =  a11   a12   a13
         a21   a21   a23
 
@@ -709,9 +738,9 @@ Matrix Multiply =
         a11*b11+a12*b21+a13*b31   a11*b12+a12*b22+a13*b32 
         a21*b11+a22*b21+a23*b31   a21*b12+a22*b22+a23*b32 
 
-Requirement: columns number of A equals to rows number of B</PRE>
+Requirement: columns number of A equals to rows number of B</CODE></PRE>
     <H4>Hadamard product</H4>
-    <PRE>Example:
+<PRE><CODE>Example:
 A =  a11   a12
         a21   a21
 
@@ -722,9 +751,9 @@ Hadamard Product =
         a11*b11      a12*b12
         a21*b21      a21*b21
 
-Requirement: A and B should have same rows number and columns number</PRE>
+Requirement: A and B should have same rows number and columns number</CODE></PRE>
     <H4>Kronecker product</H4>
-    <PRE>Example:
+<PRE><CODE>Example:
 A =  a11   a12
         a21   a21
 
@@ -735,9 +764,9 @@ Kronecker Product =
         a11*b11   a11*b12    a12*b11   a12*b12
         a11*b21   a11*b21    a12*b21   a12*b21
         a21*b11   a21*b12    a22*b11   a22*b12
-        a21*b21   a21*b21    a22*b21   a22*b21</PRE>
+        a21*b21   a21*b21    a22*b21   a22*b21</CODE></PRE>
     <H4>Vertical merge</H4>
-    <PRE>Example:
+<PRE><CODE>Example:
 A =  a11   a12
         a21   a21
 
@@ -750,9 +779,9 @@ Vertical Merge =
         b11   b12
         b21   b21
 
-Requirement: A and B should have same columns number</PRE>
+Requirement: A and B should have same columns number</CODE></PRE>
     <H4>Horizontal merge</H4>
-    <PRE>Horizontal merge
+<PRE><CODE>Horizontal merge
 
 Example:
 A =  a11   a12
@@ -765,38 +794,38 @@ Horizontal Merge =
         a11   a12    b11   b12
         a21   a21    b21   b21      
 
-Requirement: A and B should have same rows number</PRE>
+Requirement: A and B should have same rows number</CODE></PRE>
 
     <H3>JavaScript</H3>
-    <PRE>This tool helps to manage and run codes in JavaScript:
+<PRE><CODE>This tool helps to manage and run codes in JavaScript:
 - Edit codes in JavaScript.
   The script can include any valid elments which WebEngine can parse(ECMAScript 6).
 - Run the script. 
   Its results are displayed in right pane. And it affects the web page in right pane too.
-- Save the script as a node in the codes tree of left pane.</PRE>
+- Save the script as a node in the codes tree of left pane.</CODE></PRE>
     <H3>JShell(Java interactive coding tool)</H3>
-    <PRE>JShell is one of tools in JDK:
-   - JShell provides capability to interactively evaluate "snippets", as Read-Eval-Print Loop (REPL). 
-   - "Snippet" is a single expression, statement, or declaration of Java programming language code:
+<PRE><CODE>JShell is one of tools in JDK:
+   - JShell provides capability to interactively evaluate &quot;snippets&quot;, as Read-Eval-Print Loop (REPL). 
+   - &quot;Snippet&quot; is a single expression, statement, or declaration of Java programming language code:
            - Semicolons should be in the end of statement while expression need not it.
            - Variables and methods can be defined and called later.
    - Extrenal Java classes should be accessible: 
-           - JShell picks "CLASSPATH" of system environment.
-           - Other jar files or paths can be appended to "CLASSPATH".  
+           - JShell picks &quot;CLASSPATH&quot; of system environment.
+           - Other jar files or paths can be appended to &quot;CLASSPATH&quot;.  
            - Except for base classes, most of Java classes should be imported before call them.  
    - JShell can be used for scientific computation and Java codes debug.
 
 This tool helps to run JShell in GUI:
-   - Input several snippets and click button "Start" to run them: 
+   - Input several snippets and click button &quot;Start&quot; to run them: 
    - Snippets are evaluated one by one.
-   - Results of snippets will affect later snippets, like "an execution environment".  
+   - Results of snippets will affect later snippets, like &quot;an execution environment&quot;.  
    - Attributes of all evaluated snippets will be shown in a table.
-   - Click button "Delete" or "Clear" to drop some or all snippets from current environment.
-   - Click button "Reset" to empty JShell and environment becomes blank.
-   - Press "CTRL+1" to pop list of code completion suggestions.
-   - If added MyBox class paths, all methods of MyBox can be referred.</PRE>
+   - Click button &quot;Delete&quot; or &quot;Clear&quot; to drop some or all snippets from current environment.
+   - Click button &quot;Reset&quot; to empty JShell and environment becomes blank.
+   - Press &quot;CTRL+1&quot; to pop list of code completion suggestions.
+   - If added MyBox class paths, all methods of MyBox can be referred.</CODE></PRE>
     <H3>JEXL(Java Expression Language)</H3>
-    <PRE>JEXL(Java Expression Language) is a library to generate values dynamically with variables and scripts.
+<PRE><CODE>JEXL(Java Expression Language) is a library to generate values dynamically with variables and scripts.
    - JEXL has different syntax from Java. It is more like javascript. 
    - Before run expression/script, all variables in it should have values held by JexlContext. 
    - Refer to Java classes by creating their instances as local variables. Full package name is required.
@@ -806,19 +835,19 @@ This tool helps to run JEXL in GUI:
    - Input JEXL expression/script.
      Notice: Use single quotes instead of double quotes to surround strings.
    - Input Java codes of setting JexlContext like following:
-                 jexlContext.set("name", value);
+                 jexlContext.set(&quot;name&quot;, value);
      Example, set following to use Math.PI in expression/script:
-                 jexlContext.set("Math", Math.class);
+                 jexlContext.set(&quot;Math&quot;, Math.class);
    - Input parameters of JEXL script if any. Separate values by comma.
-   - Click button "Start" to evaluate the expression/script.
+   - Click button &quot;Start&quot; to evaluate the expression/script.
    - MyBox does following in JShell enrionment automatically:
              - Add MyBox library paths to CLASSPATH.
              - Import necessary JEXL packages.
              - Execute codes of JexlContext.
              - Calculate expression/script with parameters(if any).
-   - If all variables and paramters have valid values, result is shown in right pane.</PRE>
+   - If all variables and paramters have valid values, result is shown in right pane.</CODE></PRE>
     <H3>Math Function</H3>
-    <PRE>This tool helps to manage and calculate math functions:
+<PRE><CODE>This tool helps to manage and calculate math functions:
 - Define math function:
       - Give name of the function.
       - List names of variables of the function, separated by English comma.
@@ -839,118 +868,183 @@ This tool helps to run JEXL in GUI:
    If true, continue to calculate the script of function expression. Else this set of values is skipped. 
 - With defined range, interval, and decimal scale, data set of the function can be generated.
 - To unary function, XY chart, including scatter chart and line chart, can be displayed.
-- To binary function, XYZ chart, including 3D scatter chart and surface chart, can be displayed.</PRE>
+- To binary function, XYZ chart, including 3D scatter chart and surface chart, can be displayed.</CODE></PRE>
     <H3>Map options</H3>
-    <PRE>Coordinates of GCJ-02 are  encrypted as offsets of real locations.
+<PRE><CODE>Coordinates of GCJ-02 are  encrypted as offsets of real locations.
 Coordinates of CGCS2000 are real locations and approximate to WGS-84(GPS).
 
 Map of TianDiTu accepts coordinates of CGCS2000 and display them at correct locations without offsets.
 When display coordinates other than CGCS2000 in map of TianDiTu, MyBox converts them to CGCS2000 to show correct locations.
 
 Map of GaoDe accepts coordinates of GCJ-02 and display them at correct locations without offsets.
-When display coordinates  other than GCJ-02 in map of GaoDe, MyBox converts them to GCJ-02 to show correct locations.</PRE>
+When display coordinates  other than GCJ-02 in map of GaoDe, MyBox converts them to GCJ-02 to show correct locations.</CODE></PRE>
     <H3>Convert coordinate</H3>
-    <PRE>Coordinates of CGCS2000 are real locations and approximate to WGS-84(GPS).
+<PRE><CODE>Coordinates of CGCS2000 are real locations and approximate to WGS-84(GPS).
 Coordinates of GCJ-02 are  encrypted data with offsets of real locations.
-Coordinates of BD-09 and MapBar are encrypted data with offsets based on GCJ-02.</PRE>
+Coordinates of BD-09 and MapBar are encrypted data with offsets based on GCJ-02.</CODE></PRE>
 
 <H1>Media Tools</H1>
     <H3>Play Video/Audio</H3>
-    <PRE>The media player is based on javafx:
+<PRE><CODE>The media player is based on javafx:
 - Supported container types:               
         AIFF, HLS, MP4, MP3, WAV
 - Supported encoding types:      
         AAC, MP3, PCM, H.264/AVC, H.265/HEVC
 - Supported protocals:      
-        FILE, HTTP, HTTPS, JAR, HLS</PRE>
+        FILE, HTTP, HTTPS, JAR, HLS</CODE></PRE>
     <H3>FFmpeg</H3>
-    <PRE>This function is avaliable when FFmpeg has been installed in your env.</PRE>
+<PRE><CODE>This function is avaliable when FFmpeg has been installed in your env.</CODE></PRE>
     <H4>FFmpeg options</H4>
-    <PRE>This function is avaliable when FFmpeg has been installed in your env.
-Most of players support: muxer "mp4", video codec "H.264", audio codec "AAC".
-Notice: "CRF" and "Encoding Preset" only works for x264, x265 and libvpx. 
+<PRE><CODE>This function is avaliable when FFmpeg has been installed in your env.
+Most of players support: muxer &quot;mp4&quot;, video codec &quot;H.264&quot;, audio codec &quot;AAC&quot;.
+Notice: &quot;CRF&quot; and &quot;Encoding Preset&quot; only works for x264, x265 and libvpx. 
 
 When function fails, change options and try it again:
 - Select supported and better video encoder and audio encoder as your hardwares:
-      - When NVIDIA is available, chooce "h264_nvenc" as video encoder, to make use of hardware acceleartion. 
-      - Generally, "VideoToolBox" works as video encoder on mac.
+      - When NVIDIA is available, chooce &quot;h264_nvenc&quot; as video encoder, to make use of hardware acceleartion. 
+      - Generally, &quot;VideoToolBox&quot; works as video encoder on mac.
 - Select options to get suitable settings of your computer, as following factors :
       - The encoder should be fast enough to record without frames dropping.   
       - Consume limited system resources, and leave enough CPU and memory for other applications.
       - Quality and size of the generated file are tolerable.
 - Old versions of ffmpeg may be nicer to old computers. On my desktop:
       - ffmpeg of 2019 works smoothly,
-      - ffmpeg of 2023 does not accept setting of 'h264_nvenc' and always makes system blocked or dead.</PRE></BR>
-    <PRE>-ss 0:1:30               set the start time offset
+      - ffmpeg of 2023 does not accept setting of &#39;h264_nvenc&#39; and always makes system blocked or dead.</CODE></PRE></BR>
+<PRE><CODE>-ss 0:1:30               set the start time offset
 -sseof 0:5:00          set the start time offset relative to EOF
 -to 0:10:15             record or transcode stop time
--t  0:0:20                record or transcode "duration" seconds of audio/video
+-t  0:0:20                record or transcode &quot;duration&quot; seconds of audio/video
 -aq quality             set audio quality (codec-specific)
 -ac 2                      set audio channels: 1 for mono, 2 for stereo
 -title string            
 -author string 
--copyright string</PRE>
+-copyright string</CODE></PRE>
     <H4>FFmpeg: Screen Recorder</H4>
-    <PRE>- When have not NVIDIA and CPU is not so powerful,
-      - Choose "libx264rgb" as video encoder, to bypass conversion from RGB to yuv444p.
+<PRE><CODE>- When have not NVIDIA and CPU is not so powerful,
+      - Choose &quot;libx264rgb&quot; as video encoder, to bypass conversion from RGB to yuv444p.
       - Select quicker encoding preset. 
-      - After recording, use conversion tool to change generated video from RGB to yuv444p with encoder "libx264".
+      - After recording, use conversion tool to change generated video from RGB to yuv444p with encoder &quot;libx264&quot;.
 - When no audio input device is detected, check whether it is disabled.(Windows does this by default)
 
-Delay: When button "Start" is clicked, recording will start after this time length.
+Delay: When button &quot;Start&quot; is clicked, recording will start after this time length.
 Duration: Recording will end when time length is reached since starting.  
-                User can interrupt recording at once by click button "Stop".
+                User can interrupt recording at once by click button &quot;Stop&quot;.
 
-When "Meow" is checked:
+When &quot;Meow&quot; is checked:
 MeBenBen will miaow to tell you recording is started.
-GuaiGuai will miaow to tell you recording is ended.</PRE>
+GuaiGuai will miaow to tell you recording is ended.</CODE></PRE>
     <H4>Factor for constant quality mode(CRF)</H4>
-    <PRE>The Constant Rate Factor (CRF) is the default quality (and rate control) setting for the x264, x265, and  libvpx encoders.
+<PRE><CODE>The Constant Rate Factor (CRF) is the default quality (and rate control) setting for the x264, x265, and  libvpx encoders.
 Lower values would result in better quality, at the expense of higher file sizes.  Zero means lossless and big file.
 Higher values mean more compression and quality degradation.
 
 For x264, sane values are between 18 and 28. The default is 23. 17 or 18 can be visually lossless or nearly so. 
 For x265, the default CRF is 28.
-For libvpx, 31 is recommended for 1080p HD video.</PRE>
+For libvpx, 31 is recommended for 1080p HD video.</CODE></PRE>
     <H4>X264</H4>
-    <PRE>A preset is a collection of options that will provide a certain encoding speed to compression ratio. 
+<PRE><CODE>A preset is a collection of options that will provide a certain encoding speed to compression ratio. 
 Slower preset provides better quality and occupies more CPU.
-Quicker preset means worse quality and less CPU occupation.</PRE>
+Quicker preset means worse quality and less CPU occupation.</CODE></PRE>
     <H3>Game: Elimniation</H3>
-    <PRE>If more than 3 same chesses are adjacented in vertival/horizantal line, then the line can be eliminated. 
+<PRE><CODE>If more than 3 same chesses are adjacented in vertival/horizantal line, then the line can be eliminated. 
 When a chess is eliminated, the chesses above it will move down, and top location will be filled with random chess.
 Click 2 adjacent chesses separately to try to exchange their location. If no elimination after exchange,  exchange fails.
 
-Button "Help me" will find a valid exchange for you if any.</PRE>
+Button &quot;Help me&quot; will find a valid exchange for you if any.</CODE></PRE>
     <H3>Game: Mine</H3>
-    <PRE>Target: Disclose all cells which are not mines. Game fails once a mine is opened.
+<PRE><CODE>Target: Disclose all cells which are not mines. Game fails once a mine is opened.
 Rulers:
-1) When game is started, all cells are in status "closed".
+1) When game is started, all cells are in status &quot;closed&quot;.
 2) Start timing when click a cell at first time.
 3) Count: Opened cells number / Total number of cells which are not mines.
-4) When left-click a cell, nothing happens when it is "disclosed", or else:
+4) When left-click a cell, nothing happens when it is &quot;disclosed&quot;, or else:
       - If it is a mine, then game fails.
-      - If it is not a mine, then it is opened and its status becomes "disclosed".
+      - If it is not a mine, then it is opened and its status becomes &quot;disclosed&quot;.
       - If there are mines around this cell, then the number of mines around it is shown in the cell.
       - If there is no mine around this cell, then it is shown as blank and all cells around it will be disclosed. Continue this process.
-5) When right-click a cell, nothing happens when it is "disclosed", or else:
-      - If this cell is not marked, then mark it as "Mine".
-      - If this cell is marked as "Mine", then change its mark as "Suspected".
-      - If this cell is marked as "Suspected", then remove its mark.
+5) When right-click a cell, nothing happens when it is &quot;disclosed&quot;, or else:
+      - If this cell is not marked, then mark it as &quot;Mine&quot;.
+      - If this cell is marked as &quot;Mine&quot;, then change its mark as &quot;Suspected&quot;.
+      - If this cell is marked as &quot;Suspected&quot;, then remove its mark.
       - Right-clicking only marks the cell, and will not trigger mine nor disclose the cell.
 6) When double-click a cell:
-      - If the cell is in status "closed", then disclose it.
-      - Disclose all cells which are not marked as "Mine" around this cell.
+      - If the cell is in status &quot;closed&quot;, then disclose it.
+      - Disclose all cells which are not marked as &quot;Mine&quot; around this cell.
       - Do this only when you are sure all mines are marked correctly around this cell.
 7)When you are unlucky to trigger a mine:
-     - Click button "Undo", to pretend that did not happen and continue the timing and counting.
-     - Click button "Replay", to restart the same game.
-     - Click button "New Game" to start a different game.
-8)Click button "Help me" to see all mines secretly, and click button "Undo" to continue playing.</PRE>
+     - Click button &quot;Undo&quot;, to pretend that did not happen and continue the timing and counting.
+     - Click button &quot;Replay&quot;, to restart the same game.
+     - Click button &quot;New Game&quot; to start a different game.
+8)Click button &quot;Help me&quot; to see all mines secretly, and click button &quot;Undo&quot; to continue playing.</CODE></PRE>
+    <H3>Game Tetris</H3>
+<PRE><CODE>Instructions:
+- Start/Pause button: Start / Pause / Resume game
+- ← / A: Move current piece left
+- → / D: Move current piece right
+- ↑ / W: Rotate current piece
+- ↓ / S: Soft drop, move down one cell and gain points
+- Space: Hard drop, drop to bottom and gain points
+- C: Hold / Swap current piece
+- X: Discard current piece, minus 50 points
+- R: Restart game
+
+Scoring Rules
+- Soft drop: Add1 × level per cell
+- Hard drop: Add 2 × level once landed
+- Line clear: 1 line = 10, 2 lines = 40, 3 lines = 160, 4 lines = 640
+- Discard piece: Cost 50 points
+- Level up every 10 cleared lines. If level speedup is enabled, pieces fall faster at higher levels.</CODE></PRE>
+    <H3>Game Snake</H3>
+<PRE><CODE>Rulers:
+- Move the snake to eat food and gain points.
+- The snake grows longer each time it eats food.
+- Game over if the head hits its own body, or hits the wall when cross-wall mode is off.
+- Cross-wall mode: When enabled, the snake passes through the boundary and appears on the opposite side
+
+Controls:
+- Start / Pause button: Start, pause or resume the game
+- Left Arrow / A: Move left
+- Right Arrow / D: Move right
+- Up Arrow / W: Move up
+- Down Arrow / S: Move down
+- Space: Pause / resume
+- R: Restart the game</CODE></PRE>
+    <H3>Game Hua Rong Dao (Klotski)</H3>
+<PRE><CODE>Goal: Move Cao Cao to the exit at the bottom.
+
+Controls:
+- Drag pieces with the mouse. Dragging around corners is not supported.
+- Alternatively, select a piece and use the arrow keys (Up/Down/Left/Right) or W/S/A/D.
+- Pieces can only move into empty cells.
+- Movement is restricted to horizontal or vertical translation. 
+   No rotation, crossing boundaries, or overlapping is allowed.
+
+Features:
+- Includes 48 classic puzzles with pre-stored solutions. Runs BFS to solve the current board state.
+- Add, delete, and edit custom puzzles.
+    - Pieces may overlap during editing; validity is checked upon saving.
+    - Run BFS to solve either the starting layout or the current state.
+    - Automatically saves the solution when the starting layout is solved at first time, and reuses it afterward.
+- Displays the move history; user can undo back to any previous step.
+- Play back recorded moves or computed solutions, with pause, resume, and jump-to-step controls.
+- Export puzzles and move sequences.
+
+Notes:
+- Moving one cell counts as one &quot;step&quot;.
+- Multiple consecutive cells moved by the same piece count as one &quot;hand&quot;.
+- The step and hand counts from the solver may be higher than known published solutions.
+Example:
+Soldier A and Soldier B are stacked vertically, with two empty cells side by side below them.
+In physical play: Soldier A moves down then left; Soldier B moves down then left. Total: 4 steps, 2 hands. 
+Pieces can be moved along a corner path.
+In the game interface: Soldier A moves down then left; Soldier B moves down then left. Total: 4 steps, 2 hands. 
+Corner dragging is disabled to simplify implementation.
+In the solving algorithm: Soldier A moves down, Soldier B moves down, Soldier A moves left, 
+Soldier B moves left. Total: 4 steps, 4 hands. No optimization; keep logic simpler.</CODE></PRE>
 
 <H1>Others</H1>
     <H3>Table</H3>
-    <PRE>Select some to handle, or select none to handle all in table:
+<PRE><CODE>Select some to handle, or select none to handle all in table:
 -  To select rows:
       - Press key SHIFT and click rows to select multiple rows of a range.
       - Press key CTRL and click rows to select multiple rows one by one.
@@ -959,7 +1053,7 @@ Rulers:
       - Header texts of editable columns are in blue (Editable primary keys are still in red).         
       - Click the editable cell, then its input field will be shown.
       - When editable cell loses focus, its value will be checked and invalid data will be rejected.
--  To display/hide columns, click button "+" in right side of table header.
+-  To display/hide columns, click button &quot;+&quot; in right side of table header.
     This operation does not affect data.
 -  To adjust order of columns, click and drag column headers.
     This operation does not affect data.
@@ -969,44 +1063,44 @@ Rulers:
       - Click column header for thrid time to cancel ordering of this column.
       - Press SHIFT and click more column headers to order by multiple columns.
     This operation only affect current data in table.
-- Header texts of primary keys are in red and auto-increated keys are in orange.</PRE>
+- Header texts of primary keys are in red and auto-increated keys are in orange.</CODE></PRE>
     <H3>Play</H3>
-    <PRE>The frames can be displayed one by one:
-- If select "delay", after current frame is completed, wait for the defined time, then start next frame.
-- If select "interval", after current frame is started, wait for the defined time, then start next frame.
+<PRE><CODE>The frames can be displayed one by one:
+- If select &quot;delay&quot;, after current frame is completed, wait for the defined time, then start next frame.
+- If select &quot;interval&quot;, after current frame is started, wait for the defined time, then start next frame.
 - When frames are more than scroll size, they are displayed scrollingly in the selector.
-- Input frame number(need not input full label) to jump to it.</PRE>
+- Input frame number(need not input full label) to jump to it.</CODE></PRE>
     <H3>Manage Languages</H3>
-    <PRE>This tool helps to manage customized languages of MyBox:
-- Click button "Add" to create a new language.
+<PRE><CODE>This tool helps to manage customized languages of MyBox:
+- Click button &quot;Add&quot; to create a new language.
 - Edit translation of language items.
       - Select a row in the tables.
       - Click the cell in the row：
                - If  its English contains line breaks, then pop text editor to help input multiple lines.
                - If  its English is single line, then display a text field to help fill line directly.
       - Keep item empty to use Chinese or English as default.
-      - Right click the cell to select "Copy English" or "Copy Chinese".
-- Click button "Save" to save modification.</PRE>
+      - Right click the cell to select &quot;Copy English&quot; or &quot;Copy Chinese&quot;.
+- Click button &quot;Save&quot; to save modification.</CODE></PRE>
     <H3>MyBox Shortcuts and Icons</H3>
-    <PRE>Controls in interfaces, like buttons, checkboxs, images, may have their shortcuts:
-  - When focus is in "Text Input" control, following keys work for this control:
+<PRE><CODE>Controls in interfaces, like buttons, checkboxs, images, may have their shortcuts:
+  - When focus is in &quot;Text Input&quot; control, following keys work for this control:
              Delete/Home/End/PageUp/PageDown/Enter/Ctrl-(c/v/z/y/x)
      Or else shortcuts work for the interface.
   - Move mouse upon control, its tooltip(if has) including shortcut may be popped.
-  - When focus is not in "Text Input" control, Ctrl/Alt of combination keys can be omitted:
-     Example, if an image is currently foused, press "c" to copy and press "2" to set as pane size.
+  - When focus is not in &quot;Text Input&quot; control, Ctrl/Alt of combination keys can be omitted:
+     Example, if an image is currently foused, press &quot;c&quot; to copy and press &quot;2&quot; to set as pane size.
   - Option to disable omission of Ctrl/Alt in shortcuts.(To avoid misoperations)        
   - Always disable omission of Ctrl/Alt in shortcuts of following buttons: Save, Delete, Clear. (To avoid accidents)
-  - On mac, key "Ctrl" is replaced as key "Command".</PRE>
+  - On mac, key &quot;Ctrl&quot; is replaced as key &quot;Command&quot;.</CODE></PRE>
     <H3>Child window</H3>
-    <PRE>Select this option to make the pane as child window.
+<PRE><CODE>Select this option to make the pane as child window.
 Unselect this option to make the pane as pop window.
 Take effect when open this pane next time.
 
 Child window: can be moved and resized.
-Pop window: can be closed automatically when click outside the object.</PRE>
+Pop window: can be closed automatically when click outside the object.</CODE></PRE>
     <H3>Clear Expired Data</H3>
-    <PRE>Expired data are following:
+<PRE><CODE>Expired data are following:
     - Unuseful temporary files
     - Internal data refer to some files, but the files are not existed.
        Then the internal data should be deleted.
@@ -1014,7 +1108,7 @@ Pop window: can be closed automatically when click outside the object.</PRE>
        Then the internal files should be deleted.
     - Unuseful temporary database tables
 
-While clearing the expired data, do not read/write files/data by MyBox functions.</PRE>
+While clearing the expired data, do not read/write files/data by MyBox functions.</CODE></PRE>
 
 </BODY>
 </HTML>

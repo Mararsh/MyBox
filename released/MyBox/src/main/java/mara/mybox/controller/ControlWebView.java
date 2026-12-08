@@ -17,10 +17,6 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.concurrent.Worker;
-import static javafx.concurrent.Worker.State.CANCELLED;
-import static javafx.concurrent.Worker.State.FAILED;
-import static javafx.concurrent.Worker.State.RUNNING;
-import static javafx.concurrent.Worker.State.SUCCEEDED;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.event.ActionEvent;
 import javafx.event.Event;
@@ -1061,7 +1057,7 @@ public class ControlWebView extends BaseController {
     @FXML
     @Override
     public void popOperationsMenu(Event event) {
-        if (UserConfig.getBoolean("WebviewOperationsPopWhenMouseHovering", true)) {
+        if (MenuTools.isPopMenu("WebviewOperations", true)) {
             showOperationsMenu(event);
         }
     }
@@ -1235,7 +1231,7 @@ public class ControlWebView extends BaseController {
     @FXML
     @Override
     public void popFunctionsMenu(Event event) {
-        if (UserConfig.getBoolean("WebviewFunctionsPopWhenMouseHovering", true)) {
+        if (MenuTools.isPopMenu("WebviewFunctions", true)) {
             showFunctionsMenu(event);
         }
     }
@@ -1560,7 +1556,7 @@ public class ControlWebView extends BaseController {
 
     @FXML
     public void popHtmlStyle(Event event) {
-        if (UserConfig.getBoolean("HtmlStylesPopWhenMouseHovering", false)) {
+        if (MenuTools.isPopMenu("HtmlStyles", false)) {
             showHtmlStyle(event);
         }
     }

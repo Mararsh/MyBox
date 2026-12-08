@@ -4,6 +4,45 @@
     </head>
     <body contenteditable="false" style="width: 900px; margin:0 auto;">
         <h1>Development Logs</h1>
+        <p>2026-12-8 v7.0</p>
+        <ul>
+            <li>New:
+                <ul>
+                    <li>Image editing: Liquify. Supports local shifting, expansion/contraction, rotation, and wrinkling.</li>
+                    <li>Game: Tetris. Hard drop, soft drop, next-piece preview, hold/swap the current piece.</li>
+                    <li>Game: Snake. Options: wrap-around mode, gradient color.</li>
+                    <li>Game: HuaRongDao(Klotski):
+                        <ul>
+                            <li>Preloaded with 48 classic puzzles and their solutions. BFS solving for the current board state.</li>
+                            <li>Add, edit and delete custom puzzles.
+                                <ul>
+                                    <li>Pieces may overlap during editing; validity check runs on save.</li>
+                                    <li>Run BFS solving on the starting layout or the current state.</li>
+                                    <li>Automatically save the solution when the starting puzzle is solved for the first time, and reuse it afterwards.</li>
+                                </ul></li>
+                            <li>Display move history; undo to any previous step.</li>
+                            <li>Play back moves or solutions with pause/resume and jump-to-step controls.</li>
+                            <li>Export puzzles and move sequences.</li>
+                        </ul></li>
+                </ul></li>
+            <li>Improve:
+                <ul>
+                    <li>Option: Show 3×3 grid or Mizi grid over images.</li>
+                    <li>Paste an image onto image with sample images available for selection.</li>
+                </ul></li>
+            <li>Solved problems:
+                <ul>
+                    <li>The setting “Show popup menu on mouse hover over button” could not be disabled on most interfaces.</li>
+                    <li>Eraser and Draw Lines behaved abnormally on large images.</li>
+                    <li>Color option of pixel manipulation should apply only to the selected scope instead of the whole image.</li>
+                    <li>Grids and rulers should adapt automatically after image resizing.</li>
+                    <li>Missing sample content in the JSON editor.</li>
+                    <li>The “File Handling” indicator in batch tables did not activate.</li>
+                    <li>Game Elimination handled missing referenced image files incorrectly.</li>
+                </ul></li>
+        </ul>
+        <p><a target=_blank href="http://github.com/Mararsh/MyBox/issues?q=is%3Aissue+is%3Aclosed+milestone%3Av7.0">Closed requirements/bugs in this version</a></p>
+
         <p>2026-2-10 v6.9.3</p>
         <ul>
             <li>Improve: 

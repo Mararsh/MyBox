@@ -60,7 +60,7 @@ public class ImageItem {
     }
 
     public boolean isFile() {
-        return address != null && new File(address).exists();
+        return address != null && !isInternal() && !isColor();
     }
 
     public Image readImage() {
@@ -71,7 +71,7 @@ public class ImageItem {
             }
             if (isInternal()) {
                 image = new Image(address);
-            } else if (isFile()) {
+            } else {
                 File file = new File(address);
                 if (file.exists()) {
                     BufferedImage bf = ImageIO.read(file);

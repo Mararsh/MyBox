@@ -23,7 +23,8 @@ public class TestCase {
     protected BaseController controller;
 
     public static enum Type {
-        Function, UserInterface, Bundary, Data, API, IO, Exception, Performance, Robustness,
+        Function, UserInterface, Bundary, Data, API, IO, Exception, Performance,
+        Robustness,
         Usability, Compatibility, Security, Document
     }
 
@@ -224,6 +225,9 @@ public class TestCase {
             cases.add(new TestCase(index++, message("AlarmClock"), Fxmls.AlarmClockFxml));
             cases.add(new TestCase(index++, message("GameElimniation"), Fxmls.GameElimniationFxml));
             cases.add(new TestCase(index++, message("GameMine"), Fxmls.GameMineFxml));
+            cases.add(new TestCase(index++, message("GameTetris"), Fxmls.GameTetrisFxml));
+            cases.add(new TestCase(index++, message("GameSnake"), Fxmls.GameSnakeFxml));
+            cases.add(new TestCase(index++, message("GameHuaRongDao"), Fxmls.GameHuaRongDaoFxml));
 
             cases.add(new TestCase(index++, message("WebBrowser"), Fxmls.WebBrowserFxml));
             cases.add(new TestCase(index++, message("WebFavorite"), Fxmls.DataTreeFxml).setType(Type.Data));

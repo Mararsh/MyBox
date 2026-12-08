@@ -262,6 +262,18 @@ public class HelpTools {
         }
     }
 
+    public static File aboutImageLiquid() {
+        try {
+            String lang = Languages.embedFileLang();
+            File file = FxFileTools.getInternalFile("/doc/" + lang + "/mybox_about_image_liquify_" + lang + ".html",
+                    "doc", "mybox_about_image_liquify_" + lang + ".html");
+            return file;
+        } catch (Exception e) {
+            MyBoxLog.error(e);
+            return null;
+        }
+    }
+
     public static void imageStories(BaseController controller) {
         FxTask task = new FxTask<Void>(controller) {
             private File htmFile;
@@ -456,6 +468,9 @@ public class HelpTools {
             s.append("    <H3>").append(message(lang, "Shear")).append("</H3>\n");
             s.append(HtmlWriteTools.codeToHtml(message(lang, "ImageShearComments"))).append("\n");
 
+            s.append("    <H3>").append(message(lang, "Liquify")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "ImageLiquifyComments"))).append("\n");
+
             s.append("    <H3>").append(message(lang, "ImageRepeatTile")).append("</H3>\n");
             s.append(HtmlWriteTools.codeToHtml(message(lang, "ImageRepeatTips"))).append("\n");
 
@@ -627,6 +642,15 @@ public class HelpTools {
 
             s.append("    <H3>").append(message(lang, "GameMine")).append("</H3>\n");
             s.append(HtmlWriteTools.codeToHtml(message(lang, "GameMineTips"))).append("\n");
+
+            s.append("    <H3>").append(message(lang, "GameTetris")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "GameTetrisTips"))).append("\n");
+
+            s.append("    <H3>").append(message(lang, "GameSnake")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "GameSnakeTips"))).append("\n");
+
+            s.append("    <H3>").append(message(lang, "GameHuaRongDao")).append("</H3>\n");
+            s.append(HtmlWriteTools.codeToHtml(message(lang, "GameHuaRongDaoTips"))).append("\n");
 
             s.append("\n");
 

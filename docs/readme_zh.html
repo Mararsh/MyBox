@@ -2,27 +2,61 @@
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta charset="UTF-8">
-  <style>table { max-width:95%; margin : 10px; border-style: solid; border-width:2px; border-collapse: collapse;} th, td { border-style: solid; border-width:1px; padding: 8px; border-collapse: collapse;} th { font-weight:bold; text-align:center;} tr { height: 1.2em; } .center { text-align:center; max-width:95%; } .valueBox { border-style: solid; border-width:1px; border-color:black; padding: 5px; border-radius:5px;} .boldText { font-weight:bold; } body { margin:0 auto; width: 900px; } img { max-width: 900px; } .valueText { color:#2e598a; }</style>
+  <style>              table { max-width:95%; margin : 10px;  border-style: solid; border-width:2px; border-collapse: collapse;} 
+              th, td { border-style: solid; border-width:1px; padding: 8px; border-collapse: collapse;} 
+              th { font-weight:bold;  text-align:center;} 
+              tr { height: 1.2em;  } 
+              .center { text-align:center;  max-width:95%; } 
+              .valueBox { border-style: solid; border-width:1px; border-color:black; padding: 5px; border-radius:5px;} 
+              .boldText { font-weight:bold;  } 
+ body { margin:0 auto; width: 900px; } 
+              img { max-width: 900px; } 
+              .valueText { color:#2e598a;  } 
+</style>
  </head>
  <body>
   <h1><a target=_blank href="https://github.com/Mararsh/MyBox/tree/master/en">ReadMe in English</a> <img src="https://mara-mybox.sourceforge.io/iconGo.png" alt="ReadMe"></h1>
   <h1>吾匣：简易工具集</h1>
   <p>这是图形化计算机应用，目标是提供简单易用的功能。免费开源。</p>
   <h2>新内容</h2>
-  <p>2026-2-10 版本6.9.3</p>
+  <p>2026-12-8 版本7.0</p>
   <ul>
-   <li>改进： 
+   <li>新增：
     <ul>
-     <li>编辑图像时，可以设置橡皮檫的显示颜色与绘制颜色。</li>
+     <li>编辑图像：液化。对局部推移、膨胀/收缩、旋转、褶皱。</li>
+     <li>游戏：俄罗斯方块。硬降、软降、显示下一块、丢弃/保存/交换当前方块。</li>
+     <li>游戏：贪吃蛇。选项：穿墙、渐变色。</li>
+     <li>游戏：华容道:
+      <ul>
+       <li>内置48套经典棋局，并预存其解法。对当前状态执行BFS求解。</li>
+       <li>增删改自定义棋局。
+        <ul>
+         <li>编辑时棋子可以重叠；保存时检查棋局合法性。</li>
+         <li>对初始棋局或当前状态执行BFS求解。</li>
+         <li>首次解出初始棋局时，自动保存解法，并在以后引用。</li>
+        </ul></li>
+       <li>显示已走步骤，可撤回到任意一步。</li>
+       <li>回放步骤或解法，可暂停、恢复，可跳转到任意一步。</li>
+       <li>导出棋局和步骤</li>
+      </ul></li>
     </ul></li>
-   <li>解决问题：编辑图像， 
+   <li>改进：
     <ul>
-     <li>图像的选项未生效。</li>
-     <li>定义多边形范围时，不能正确清除点，且表中直接修改的点无效。</li>
-     <li>修改图像大小时，不能直接设置高度。</li>
+     <li>选项：在图像上显示九宫格或米字格。</li>
+     <li>在图像上粘贴图片时可选示例图片。</li>
+    </ul></li>
+   <li>解决问题：
+    <ul>
+     <li>多数界面上，选项“鼠标悬停按钮时弹出菜单”不能关闭。</li>
+     <li>橡皮檫和涂鸦对大图片处理异常。</li>
+     <li>图像的像素处理，颜色选项应对范围生效而不是整个图像。</li>
+     <li>当图像大小改变以后，格栅和标尺应当适应。</li>
+     <li>JSON编辑器的示例不存在。</li>
+     <li>批处理表格中“文件处理中”的标识未生效。</li>
+     <li>当引用的图片文件不存在时游戏消消乐处理异常。</li>
     </ul></li>
   </ul>
-  <p><a target=_blank href="http://github.com/Mararsh/MyBox/issues?q=is%3Aissue+is%3Aclosed+milestone%3Av6.9.3">此版本关闭的需求/问题列表</a></p>
+  <p><a target=_blank href="http://github.com/Mararsh/MyBox/issues?q=is%3Aissue+is%3Aclosed+milestone%3Av7.0">此版本关闭的需求/问题列表</a></p>
   <h2>注意</h2>
   <p>吾匣未经足够测试，可靠性低、稳定性差。使用吾匣，可能出现以下情况：</p>
   <ul>
@@ -100,24 +134,28 @@
      <td>win</td>
      <td><a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/latests/MyBox-win-jar.zip">MyBox-win-jar.zip</a></td>
      <td>280MB-</td>
-     <td>Java 25或更高版本</td>
+     <td>Java 25（只能）</td>
     </tr>
     <tr>
      <td>linux</td>
      <td><a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/latests/MyBox-linux.jar.gz">MyBox-linux.jar.gz</a></td>
      <td>280MB-</td>
-     <td>Java 25或更高版本</td>
+     <td>Java 25（只能）</td>
     </tr>
     <tr>
      <td>mac</td>
      <td><a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/latests/MyBox-mac.jar.gz">MyBox-mac.jar.gz</a></td>
      <td>280MB-</td>
-     <td>Java 25或更高版本</td>
+     <td>Java 25（只能）</td>
     </tr>
    </tbody>
   </table>
-  <p>执行以下命令来启动程序：<br><code>java -jar MyBox.jar</code></p>
-  <p>程序可以跟一个文件名作为参数、以用吾匣直接打开此文件。例如以下命令是打开此图片：<br><code>java -jar MyBox.jar /tmp/a1.jpg</code></p>
+  <p>执行以下命令来启动程序：
+   <br>
+   <code>java -jar MyBox.jar</code></p>
+  <p>程序可以跟一个文件名作为参数、以用吾匣直接打开此文件。例如以下命令是打开此图片：
+   <br>
+   <code>java -jar MyBox.jar /tmp/a1.jpg</code></p>
   <h2>版本</h2>
   <p>本文档的内容可能已过期，但是其中的链接均指向最新版本。</p>
   <p>以下网址可以下载到最新版本和已归档的版本：</p>
@@ -171,8 +209,9 @@
     </tr>
    </tbody>
   </table>
-  <p>可以临时改变配置文件：在命令行启动jar包时设置参数"config="配置文件名""。<br>
-    利用“设置”功能也可以修改配置参数。</p>
+  <p>可以临时改变配置文件：在命令行启动jar包时设置参数"config="配置文件名""。
+   <br>
+   利用“设置”功能也可以修改配置参数。</p>
   <h2>迁移</h2>
   <ol>
    <li>每个版本有自己的配置文件，新版本可以复制已安装版本的参数。</li>
@@ -180,11 +219,15 @@
    <li>吾匣向后兼容：新版本可以处理旧版本的数据目录。而不保证向前兼容：旧版本处理新版本的数据目录时可能出错。</li>
   </ol>
   <h2>备份与恢复</h2>
-  <p>在吾匣中：<br>
-    1. 将目录复制到别处，即为备份。<br>
-    2. 将备份的目录覆盖当前目录，即为恢复。<br>
-    3. 不必备份数据目录的每个子目录。<br>
-    以下列出数据目录中预定义的子目录：</p>
+  <p>在吾匣中：
+   <br>
+   1. 将目录复制到别处，即为备份。
+   <br>
+   2. 将备份的目录覆盖当前目录，即为恢复。
+   <br>
+   3. 不必备份数据目录的每个子目录。
+   <br>
+   以下列出数据目录中预定义的子目录：</p>
   <table>
    <thead>
     <tr>
@@ -230,8 +273,8 @@
      <td></td>
     </tr>
     <tr>
-     <td>managed/matrix</td>
-     <td>矩阵</td>
+     <td>managed</td>
+     <td>用户数据</td>
      <td>是</td>
      <td>是</td>
      <td>是</td>
@@ -428,8 +471,8 @@
    <tbody>
     <tr>
      <td>开发日志</td>
-     <td>6.9.3</td>
-     <td>2026-2-10</td>
+     <td>7.0</td>
+     <td>2026-12-8</td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_devLogs_en.html">html</a></td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_devLogs_zh.html">html</a></td>
     </tr>
@@ -442,8 +485,8 @@
     </tr>
     <tr>
      <td>功能列表</td>
-     <td>6.9.2</td>
-     <td>2025-12-29</td>
+     <td>7.0</td>
+     <td>2026-12-8</td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_functions_en.html">html</a></td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_functions_zh.html">html</a></td>
     </tr>
@@ -463,8 +506,8 @@
     </tr>
     <tr>
      <td>用户手册-综述</td>
-     <td>6.9.3</td>
-     <td>2026-2-10</td>
+     <td>7.0</td>
+     <td>2026-12-8</td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/guide/en/MyBox-Overview-en/MyBox-Overview-en.html">html</a> <a target=_blank href="https://mara-mybox.sourceforge.io/guide/MyBox-Overview-en.pdf">PDF</a> <a target=_blank href="https://mara-mybox.sourceforge.io/guide/MyBox-Overview-en.odt">odt</a></td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/guide/zh/MyBox-Overview-zh/MyBox-Overview-zh.html">html</a> <a target=_blank href="https://mara-mybox.sourceforge.io/guide/MyBox-Overview-zh.pdf">PDF</a> <a target=_blank href="https://mara-mybox.sourceforge.io/guide/MyBox-Overview-zh.odt">odt</a></td>
     </tr>
@@ -547,8 +590,8 @@
     </tr>
     <tr>
      <td>界面中的提示信息</td>
-     <td>6.8.5</td>
-     <td>2025-3-5</td>
+     <td>7.0</td>
+     <td>2026-12-8</td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_interface_tips_en.html">html</a></td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_interface_tips_zh.html">html</a></td>
     </tr>
@@ -614,6 +657,13 @@
      <td>2022-11-16</td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_about_color_en.html">html</a></td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_about_color_zh.html">html</a></td>
+    </tr>
+    <tr>
+     <td>图像液化工具 参数说明</td>
+     <td>7.0</td>
+     <td>2026-12-8</td>
+     <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_about_image_liquify_en.html">html</a></td>
+     <td><a target=_blank href="https://mara-mybox.sourceforge.io/mybox_about_image_liquify_zh.html">html</a></td>
     </tr>
     <tr>
      <td>关于-媒体</td>
@@ -836,7 +886,7 @@
      <td>图片的故事</td>
      <td>6.9.3</td>
      <td>2026-2-10</td>
-     <td><a target=_blank href="https://mara-mybox.sourceforge.io/guide/吾匣-StoriesOfImages-en.html">html</a> <a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/documents/latests/MyBox-StoriesOfImages-en.pdf">PDF</a> <a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/documents/latests/MyBox-StoriesOfImages-en.odt">odt</a></td>
+     <td><a target=_blank href="https://mara-mybox.sourceforge.io/guide/mybox-StoriesOfImages-en.html">html</a> <a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/documents/latests/MyBox-StoriesOfImages-en.pdf">PDF</a> <a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/documents/latests/MyBox-StoriesOfImages-en.odt">odt</a></td>
      <td><a target=_blank href="https://mara-mybox.sourceforge.io/guide/MyBox-StoriesOfImages-zh.html">html</a> <a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/documents/latests/MyBox-StoriesOfImages-zh.pdf">PDF</a> <a target=_blank href="https://sourceforge.net/projects/mara-mybox/files/documents/latests/MyBox-StoriesOfImages-zh.odt">odt</a></td>
     </tr>
     <tr>
@@ -1268,14 +1318,16 @@
   </table>
   <h1>特点</h1>
   <h2>跨平台</h2>
-  <p>吾匣用纯Java实现且只基于开放资源，吾匣可运行于支持Java 25的平台。<br>
-    吾匣 v5.3以前的版本均基于Java 8。</p>
+  <p>吾匣用纯Java实现且只基于开放资源，吾匣可运行于支持Java 25的平台。
+   <br>
+   吾匣 v5.3以前的版本均基于Java 8。</p>
   <h2>国际化</h2>
   <ol>
    <li>所有代码均国际化。可实时切换语言。</li>
    <li>每种语言对应一个资源文件：“Messages_语言名.properties”。</li>
-   <li>支持在线添加语言。提供表格，对照英语翻译。新语言可实时生效。<br>
-     例如，新语言名字为“aa”，则它的资源文件是“Messages_aa.properties”。</li>
+   <li>支持在线添加语言。提供表格，对照英语翻译。新语言可实时生效。
+    <br>
+    例如，新语言名字为“aa”，则它的资源文件是“Messages_aa.properties”。</li>
    <li>新语言可共享给别人：把资源文件复制到数据目录的子目录"mybox_languages"下，则吾匣可即时感知到新语言。</li>
    <li>内置中文和英文， 在目录<code>MyBox/src/main/resources/bundles/</code>中：</li>
   </ol>
@@ -1326,19 +1378,19 @@
   </ol>
   <h2>内置数据库系统</h2>
   <ol>
-   <li>数据库系统derby免费开源： 
+   <li>数据库系统derby免费开源：
     <ul>
      <li>首次启动吾匣时，需要消耗一些时间以创建内部数据库并写入初始数据。</li>
      <li>所有数据库文件均在数据目录下，因此可以通过切换数据目录来处理不同的数据目标集。</li>
      <li>通过访问同一数据目录，多个吾匣实例可以共享数据。</li>
      <li>当数据目录下未发现数据库文件（如文件损毁或意外删除），吾匣会自动创建数据库。</li>
     </ul></li>
-   <li>Derby缺省以内置模式运行： 
+   <li>Derby缺省以内置模式运行：
     <ul>
      <li>外部进程无法访问数据库。</li>
      <li>同时只能有一个吾匣实例访问数据库。</li>
     </ul></li>
-   <li>Derby还可以网络运行： 
+   <li>Derby还可以网络运行：
     <ul>
      <li>首个访问数据库的吾匣实例成为服务器。</li>
      <li>本机进程可通过端口1527来访问数据库、即为客户端。</li>

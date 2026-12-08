@@ -132,12 +132,14 @@ public class Fxmls {
     public static final String ImageBlackWhiteFxml = "/fxml/ImageBlackWhite.fxml";
     public static final String ImageGreyFxml = "/fxml/ImageGrey.fxml";
     public static final String ImageSepiaFxml = "/fxml/ImageSepia.fxml";
+    public static final String ImageGradientFxml = "/fxml/ImageGradient.fxml";
     public static final String ImageMosaicFxml = "/fxml/ImageMosaic.fxml";
     public static final String ImageGlassFxml = "/fxml/ImageGlass.fxml";
     public static final String ImageReduceColorsFxml = "/fxml/ImageReduceColors.fxml";
     public static final String ImageRotateFxml = "/fxml/ImageRotate.fxml";
     public static final String ImageMirrorFxml = "/fxml/ImageMirror.fxml";
     public static final String ImageShearFxml = "/fxml/ImageShear.fxml";
+    public static final String ImageLiquifyFxml = "/fxml/ImageLiquify.fxml";
     public static final String ImageRoundFxml = "/fxml/ImageRound.fxml";
     public static final String ImageShadowFxml = "/fxml/ImageShadow.fxml";
     public static final String ImageEraserFxml = "/fxml/ImageEraser.fxml";
@@ -448,6 +450,11 @@ public class Fxmls {
 
     public static final String GameElimniationFxml = "/fxml/GameElimination.fxml";
     public static final String GameMineFxml = "/fxml/GameMine.fxml";
+    public static final String GameTetrisFxml = "/fxml/GameTetris.fxml";
+    public static final String GameSnakeFxml = "/fxml/GameSnake.fxml";
+    public static final String GameHuaRongDaoFxml = "/fxml/GameHuaRongDao.fxml";
+    public static final String GameHuaRongDaoPlayFxml = "/fxml/GameHuaRongDaoPlay.fxml";
+    public static final String GameHuaRongDaoEditFxml = "/fxml/GameHuaRongDaoEdit.fxml";
 
     /*
         network

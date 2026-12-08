@@ -29,14 +29,15 @@ public class MenuImageBaseController extends MenuController {
 
     protected BaseImageController imageController;
     protected ChangeListener<Boolean> colorListener, coordinateListener,
-            rulersListener, gridListener, loadListener;
+            rulersListener, gridListener, grid9Listener, GridMiziListener, loadListener;
     protected ChangeListener<String> widthListener, zoomListener;
 
     @FXML
     protected Button imageSizeButton, paneSizeButton, zoomInButton, zoomOutButton,
             rotateLeftButton, rotateRightButton, turnOverButton, systemMethodButton;
     @FXML
-    protected CheckBox pickColorCheck, rulerXCheck, gridCheck, coordinateCheck;
+    protected CheckBox pickColorCheck, rulerXCheck,
+            gridCheck, grid9Check, GridMiziCheck, coordinateCheck;
     @FXML
     protected ComboBox<String> zoomStepSelector, loadWidthSelector;
 
@@ -166,7 +167,7 @@ public class MenuImageBaseController extends MenuController {
                     @Override
                     public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
                         UserConfig.setBoolean("ImageRulerXY", newValue);
-                        imageController.drawMaskRulers();
+                        imageController.drawMaskRulersGrids();
                     }
                 });
             }
@@ -205,6 +206,82 @@ public class MenuImageBaseController extends MenuController {
                         imageController.drawMaskGrid();
                     }
                 });
+            }
+
+            if (grid9Check != null) {
+                if (imageController.grid9Check != null) {
+                    grid9Check.setSelected(imageController.grid9Check.isSelected());
+                    grid9Check.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                        @Override
+                        public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
+                            if (isSettingValues) {
+                                return;
+                            }
+                            isSettingValues = true;
+                            imageController.grid9Check.setSelected(newValue);
+                            isSettingValues = false;
+                        }
+                    });
+                    grid9Listener = new ChangeListener<Boolean>() {
+                        @Override
+                        public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
+                            if (isSettingValues) {
+                                return;
+                            }
+                            isSettingValues = true;
+                            grid9Check.setSelected(newValue);
+                            isSettingValues = false;
+                        }
+                    };
+                    imageController.grid9Check.selectedProperty().addListener(grid9Listener);
+                } else {
+                    grid9Check.setSelected(UserConfig.getBoolean("ImageGrid9", false));
+                    grid9Check.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                        @Override
+                        public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
+                            UserConfig.setBoolean("ImageGrid9", newValue);
+                            imageController.drawMaskGrid9();
+                        }
+                    });
+                }
+            }
+
+            if (GridMiziCheck != null) {
+                if (imageController.GridMiziCheck != null) {
+                    GridMiziCheck.setSelected(imageController.GridMiziCheck.isSelected());
+                    GridMiziCheck.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                        @Override
+                        public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
+                            if (isSettingValues) {
+                                return;
+                            }
+                            isSettingValues = true;
+                            imageController.GridMiziCheck.setSelected(newValue);
+                            isSettingValues = false;
+                        }
+                    });
+                    GridMiziListener = new ChangeListener<Boolean>() {
+                        @Override
+                        public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
+                            if (isSettingValues) {
+                                return;
+                            }
+                            isSettingValues = true;
+                            GridMiziCheck.setSelected(newValue);
+                            isSettingValues = false;
+                        }
+                    };
+                    imageController.GridMiziCheck.selectedProperty().addListener(GridMiziListener);
+                } else {
+                    GridMiziCheck.setSelected(UserConfig.getBoolean("ImageGridMizi", false));
+                    GridMiziCheck.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                        @Override
+                        public void changed(ObservableValue ov, Boolean oldValue, Boolean newValue) {
+                            UserConfig.setBoolean("ImageGridMizi", newValue);
+                            imageController.drawMaskGridMizi();
+                        }
+                    });
+                }
             }
 
             if (imageController.zoomStepSelector != null) {

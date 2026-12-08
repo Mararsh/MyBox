@@ -21,7 +21,6 @@ import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -52,30 +51,22 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.Path;
-import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import javafx.util.Duration;
 import mara.mybox.data.ImageItem;
 import mara.mybox.data.IntPoint;
 import mara.mybox.db.DerbyBase;
-import mara.mybox.db.data.VisitHistory;
 import mara.mybox.dev.MyBoxLog;
 import mara.mybox.fxml.FxSingletonTask;
-import mara.mybox.fxml.LocateTools;
-import mara.mybox.fxml.menu.MenuTools;
 import mara.mybox.fxml.PopTools;
-import mara.mybox.fxml.RecentVisitMenu;
 import mara.mybox.fxml.SoundTools;
 import mara.mybox.fxml.cell.ListImageItemCell;
 import mara.mybox.fxml.cell.TableAutoCommitCell;
 import mara.mybox.fxml.converter.IntegerStringFromatConverter;
 import mara.mybox.fxml.style.NodeStyleTools;
 import mara.mybox.tools.DateTools;
-import mara.mybox.tools.FileNameTools;
 import mara.mybox.tools.HtmlWriteTools;
-import mara.mybox.value.AppVariables;
-import mara.mybox.value.FileFilters;
 import mara.mybox.value.InternalImages;
 import static mara.mybox.value.Languages.message;
 import mara.mybox.value.UserConfig;
@@ -85,7 +76,7 @@ import mara.mybox.value.UserConfig;
  * @CreateDate 2019-12-30
  * @License Apache License Version 2.0
  */
-public class GameEliminationController extends BaseController {
+public class GameEliminationController extends BaseGameController {
 
     protected int boardSize, chessWidth, minimumAdjacent, totalScore, autoSpeed,
             flushDuration, eliminateDelay, flushTimes;
@@ -93,27 +84,25 @@ public class GameEliminationController extends BaseController {
     protected List<Integer> countedChesses;
     protected IntPoint firstClick;
     protected boolean countScore, isEliminating, autoPlaying, stopped;
-    protected Random random;
     protected ObservableList<ScoreRuler> scoreRulersData;
     protected Map<Integer, Integer> scoreRulers;
     protected Map<Integer, Integer> scoreRecord;
-    protected Date startTime;
+
     protected Adjacent lastElimination, lastRandom;
     protected String currentStyle, focusStyle, defaultStyle, arcStyle, shadowStyle;
-    protected File soundFile;
 
     @FXML
-    protected Tab playTab, chessesTab, rulersTab, settingsTab;
+    protected Tab chessesTab, rulersTab;
     @FXML
     protected VBox chessboardPane;
     @FXML
-    protected Label chessesLabel, scoreLabel, autoLabel, soundFileLabel;
+    protected Label chessesLabel, autoLabel;
     @FXML
     protected ListView<ImageItem> imagesListview;
     @FXML
     protected FlowPane countedImagesPane;
     @FXML
-    protected CheckBox shadowCheck, arcCheck, scoreCheck;
+    protected CheckBox shadowCheck, arcCheck;
     @FXML
     protected ComboBox<String> chessSizeSelector;
     @FXML
@@ -121,12 +110,9 @@ public class GameEliminationController extends BaseController {
     @FXML
     protected TableColumn<ScoreRuler, Integer> numberColumn, scoreColumn;
     @FXML
-    protected RadioButton guaiRadio, benRadio, guaiBenRadio, muteRadio, customizedSoundRadio,
-            deadRenewRadio, deadChanceRadio, deadPromptRadio,
+    protected RadioButton deadRenewRadio, deadChanceRadio, deadPromptRadio,
             speed1Radio, speed2Radio, speed3Radio, speed5Radio,
             flush0Radio, flush1Radio, flush2Radio, flush3Radio;
-    @FXML
-    protected HBox selectSoundBox;
     @FXML
     protected Button helpMeButton;
     @FXML
@@ -221,6 +207,9 @@ public class GameEliminationController extends BaseController {
 
             imageInfoController.setParent(this);
 
+            initRulersTab();
+            initSettingsTab();
+
         } catch (Exception e) {
             MyBoxLog.debug(e);
         }
@@ -230,7 +219,6 @@ public class GameEliminationController extends BaseController {
     public void setControlsStyle() {
         try {
             super.setControlsStyle();
-            NodeStyleTools.setTooltip(createButton, message("NewGame") + "\nn / Ctrl+n");
             NodeStyleTools.setTooltip(helpMeButton, message("HelpMeFindExchange") + "\nh / Ctrl+h");
             NodeStyleTools.setTooltip(catButton, message("AutoPlayGame") + "\np / Ctrl+p");
         } catch (Exception e) {
@@ -275,7 +263,9 @@ public class GameEliminationController extends BaseController {
                                 }
                             }
                             if (!predefined) {
-                                items.add(new ImageItem(address));
+                                if (new File(address).exists()) {
+                                    items.add(new ImageItem(address));
+                                }
                             }
                         }
                     }
@@ -308,8 +298,7 @@ public class GameEliminationController extends BaseController {
                 imagesListview.getItems().setAll(items);
                 if (resetGame) {
                     okChessesAction();
-                    initRulersTab();
-                    initSettingsTab();
+
                 }
             }
 
@@ -377,117 +366,11 @@ public class GameEliminationController extends BaseController {
 
     protected void initSettingsTab() {
         try {
+            initShow();
+            initSound();
+
             isSettingValues = true;
 
-            guaiRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    if (newVal) {
-                        UserConfig.setString("GameEliminationSound", "Guai");
-                    }
-                }
-            });
-            benRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    if (newVal) {
-                        UserConfig.setString("GameEliminationSound", "Ben");
-                    }
-                }
-            });
-            guaiBenRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    if (newVal) {
-                        UserConfig.setString("GameEliminationSound", "GuaiBen");
-                    }
-                }
-            });
-            muteRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    if (newVal) {
-                        UserConfig.setString("GameEliminationSound", "Mute");
-                    }
-                }
-            });
-            customizedSoundRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    if (newVal) {
-                        UserConfig.setString("GameEliminationSound", "Customized");
-                    }
-                }
-            });
-            String sound = UserConfig.getString("GameEliminationSound", "Guai");
-            switch (sound) {
-                case "Ben":
-                    benRadio.setSelected(true);
-                    break;
-                case "GuaiBen":
-                    guaiBenRadio.setSelected(true);
-                    break;
-                case "Mute":
-                    muteRadio.setSelected(true);
-                    break;
-                case "Customized":
-                    customizedSoundRadio.setSelected(true);
-                    break;
-                default:
-                    guaiRadio.setSelected(true);
-                    break;
-            }
-
-            deadRenewRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    UserConfig.setString("GameEliminationDead", "Renew");
-                }
-            });
-            deadChanceRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    UserConfig.setString("GameEliminationDead", "Chance");
-                }
-            });
-            deadPromptRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    if (isSettingValues) {
-                        return;
-                    }
-                    UserConfig.setString("GameEliminationDead", "Prompt");
-                }
-            });
             String dead = UserConfig.getString("GameEliminationDead", "Renew");
             switch (dead) {
                 case "Chance":
@@ -500,39 +383,34 @@ public class GameEliminationController extends BaseController {
                     deadRenewRadio.setSelected(true);
                     break;
             }
+            deadRenewRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    if (isSettingValues) {
+                        return;
+                    }
+                    UserConfig.setString("GameEliminationDead", "Renew");
+                }
+            });
+            deadChanceRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    if (isSettingValues) {
+                        return;
+                    }
+                    UserConfig.setString("GameEliminationDead", "Chance");
+                }
+            });
+            deadPromptRadio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    if (isSettingValues) {
+                        return;
+                    }
+                    UserConfig.setString("GameEliminationDead", "Prompt");
+                }
+            });
 
-            speed1Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    autoSpeed = 1000;
-                    UserConfig.setString("GameEliminationAutoSpeed", "1");
-                }
-            });
-            speed2Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    autoSpeed = 2000;
-                    UserConfig.setString("GameEliminationAutoSpeed", "2");
-                }
-            });
-            speed3Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    autoSpeed = 3000;
-                    UserConfig.setString("GameEliminationAutoSpeed", "3");
-                }
-            });
-            speed5Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    autoSpeed = 5000;
-                    UserConfig.setString("GameEliminationAutoSpeed", "5");
-                }
-            });
             autoSpeed = 2000;
             String speed = UserConfig.getString("GameEliminationAutoSpeed", "2");
             switch (speed) {
@@ -550,6 +428,53 @@ public class GameEliminationController extends BaseController {
                     break;
             }
 
+            speed1Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    autoSpeed = 1000;
+                    UserConfig.setString("GameEliminationAutoSpeed", "1");
+                }
+            });
+            speed2Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    autoSpeed = 2000;
+                    UserConfig.setString("GameEliminationAutoSpeed", "2");
+                }
+            });
+            speed3Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal, Boolean newVal) {
+                    autoSpeed = 3000;
+                    UserConfig.setString("GameEliminationAutoSpeed", "3");
+                }
+            });
+            speed5Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
+                @Override
+                public void changed(ObservableValue ov, Boolean oldVal,
+                        Boolean newVal) {
+                    autoSpeed = 5000;
+                    UserConfig.setString("GameEliminationAutoSpeed", "5");
+                }
+            });
+
+            flushTimes = 2;
+            eliminateDelay = flushDuration * (2 * flushTimes + 1);
+            String flush = UserConfig.getString("GameEliminationFlushTime", "2");
+            switch (flush) {
+                case "1":
+                    flush1Radio.setSelected(true);
+                    break;
+                case "3":
+                    flush3Radio.setSelected(true);
+                    break;
+                case "0":
+                    flush0Radio.setSelected(true);
+                    break;
+                default:
+                    flush2Radio.setSelected(true);
+                    break;
+            }
             flush0Radio.selectedProperty().addListener(new ChangeListener<Boolean>() {
                 @Override
                 public void changed(ObservableValue ov, Boolean oldVal,
@@ -586,44 +511,6 @@ public class GameEliminationController extends BaseController {
                     UserConfig.setString("GameEliminationFlushTime", "3");
                 }
             });
-            flushTimes = 2;
-            eliminateDelay = flushDuration * (2 * flushTimes + 1);
-            String flush = UserConfig.getString("GameEliminationFlushTime", "2");
-            switch (flush) {
-                case "1":
-                    flush1Radio.setSelected(true);
-                    break;
-                case "3":
-                    flush3Radio.setSelected(true);
-                    break;
-                case "0":
-                    flush0Radio.setSelected(true);
-                    break;
-                default:
-                    flush2Radio.setSelected(true);
-                    break;
-            }
-
-            scoreCheck.selectedProperty().addListener(new ChangeListener<Boolean>() {
-                @Override
-                public void changed(ObservableValue ov, Boolean oldVal,
-                        Boolean newVal) {
-                    UserConfig.setBoolean("GameEliminationPopScores", scoreCheck.isSelected());
-                }
-            });
-            scoreCheck.setSelected(UserConfig.getBoolean("GameEliminationPopScores", true));
-
-            selectSoundBox.disableProperty().bind(customizedSoundRadio.selectedProperty().not());
-
-            String sfile = UserConfig.getString("GameEliminationSoundFile", null);
-            if (sfile != null) {
-                soundFile = new File(sfile);
-                if (soundFile.exists()) {
-                    soundFileLabel.setText(soundFile.getAbsolutePath());
-                } else {
-                    soundFile = null;
-                }
-            }
 
             isSettingValues = false;
 
@@ -805,7 +692,7 @@ public class GameEliminationController extends BaseController {
 
     @FXML
     @Override
-    public void createAction() {
+    public void recoverAction() {
         if (isSettingValues) {
             return;
         }
@@ -834,86 +721,6 @@ public class GameEliminationController extends BaseController {
 
     protected void setAutoplay() {
         catButton.setSelected(!catButton.isSelected());
-    }
-
-    @FXML
-    public void selectSoundFile() {
-        try {
-            if (!checkBeforeNextAction()) {
-                return;
-            }
-            File file = mara.mybox.fxml.FxFileTools.selectFile(this, UserConfig.getPath("MusicPath"),
-                    FileFilters.Mp3WavExtensionFilter);
-            if (file == null) {
-                return;
-            }
-            selectSoundFile(file);
-        } catch (Exception e) {
-//            MyBoxLog.error(e);
-        }
-    }
-
-    public void selectSoundFile(File file) {
-        recordFileOpened(file);
-        String suffix = FileNameTools.ext(file.getName());
-        if (suffix == null
-                || (!"mp3".equals(suffix.toLowerCase()) && !"wav".equals(suffix.toLowerCase()))) {
-            alertError(message("OnlySupportMp3Wav"));
-            return;
-        }
-        soundFile = file;
-        UserConfig.setString("MusicPath", file.getParent());
-        UserConfig.setString("GameEliminationSoundFile", file.getAbsolutePath());
-        soundFileLabel.setText(file.getAbsolutePath());
-        SoundTools.mp3(soundFile);
-    }
-
-    @FXML
-    public void showSoundFileMenu(Event event) {
-        if (AppVariables.fileRecentNumber <= 0) {
-            return;
-        }
-        RecentVisitMenu menu = new RecentVisitMenu(this, event, false) {
-
-            @Override
-            public void handleSelect() {
-                selectSoundFile();
-            }
-
-            @Override
-            public void handleFile(String fname) {
-                File file = new File(fname);
-                if (!file.exists()) {
-                    selectSoundFile();
-                    return;
-                }
-                selectSoundFile(file);
-            }
-
-        };
-        menu.setSourceFileType(VisitHistory.FileType.Media)
-                .setSourcePathType(VisitHistory.FileType.Media)
-                .setSourceExtensionFilter(FileFilters.Mp3WavExtensionFilter);
-        if (System.getProperty("os.name").toLowerCase().contains("windows")) {
-            menu.setDefaultPath("C:\\Windows\\media");
-        }
-        menu.pop();
-    }
-
-    @FXML
-    public void pickSoundFile(Event event) {
-        if (MenuTools.isPopMenu("RecentVisit") || AppVariables.fileRecentNumber <= 0) {
-            selectSoundFile();
-        } else {
-            showSoundFileMenu(event);
-        }
-    }
-
-    @FXML
-    public void popSoundFile(Event event) {
-        if (MenuTools.isPopMenu("RecentVisit")) {
-            showSoundFileMenu(event);
-        }
     }
 
     protected void makeChesses() {
@@ -1051,6 +858,10 @@ public class GameEliminationController extends BaseController {
                 int index = imagesListview.getItems().get(i).getIndex();
                 ImageItem item = getImageItem(index);
                 Node node = item.makeNode(50, false);
+                if (node == null) {
+                    chessIsDamaged();
+                    return;
+                }
                 CheckBox cbox = new CheckBox();
                 cbox.setGraphic(node);
                 cbox.setUserData(index);
@@ -1075,7 +886,9 @@ public class GameEliminationController extends BaseController {
             }
             for (int i = 1; i <= boardSize; ++i) {
                 for (int j = 1; j <= boardSize; ++j) {
-                    setRandomImage(i, j);
+                    if (!setRandomImage(i, j)) {
+                        return;
+                    }
                 }
             }
             if (reset) {
@@ -1323,15 +1136,23 @@ public class GameEliminationController extends BaseController {
         }
         try {
             Node node = getImageNode(adjacent.starti, adjacent.startj);
+            if (node == null) {
+                return;
+            }
             int len = adjacent.getLength();
             for (int row = adjacent.starti - 1; row > 0; row--) {
                 node = getImageNode(row, adjacent.startj);
+                if (node == null) {
+                    return;
+                }
                 VBox vbox = chessBoard.get((row + len) + "-" + adjacent.startj);
                 vbox.getChildren().clear();
                 vbox.getChildren().add(node);
             }
             for (int row = 1; row <= len; row++) {
-                setRandomImage(row, adjacent.startj);
+                if (!setRandomImage(row, adjacent.startj)) {
+                    return;
+                }
             }
             lastElimination = adjacent;
             lastRandom = new Adjacent(1, adjacent.startj, len, adjacent.startj);
@@ -1373,16 +1194,24 @@ public class GameEliminationController extends BaseController {
         }
         try {
             Node node = getImageNode(adjacent.starti, adjacent.startj);
+            if (node == null) {
+                return;
+            }
             for (int row = adjacent.starti; row > 1; row--) {
                 for (int col = adjacent.startj; col <= adjacent.endj; col++) {
                     node = getImageNode(row - 1, col);
+                    if (node == null) {
+                        return;
+                    }
                     VBox vbox = chessBoard.get(row + "-" + col);
                     vbox.getChildren().clear();
                     vbox.getChildren().add(node);
                 }
             }
             for (int col = adjacent.startj; col <= adjacent.endj; col++) {
-                setRandomImage(1, col);
+                if (!setRandomImage(1, col)) {
+                    return;
+                }
             }
             lastElimination = adjacent;
             lastRandom = new Adjacent(1, adjacent.startj, 1, adjacent.endj);
@@ -1445,48 +1274,9 @@ public class GameEliminationController extends BaseController {
             long cost = new Date().getTime() - startTime.getTime();
             scoreLabel.setText(message("Score") + ": " + totalScore + "  " + message("Cost") + ": "
                     + DateTools.timeDuration(cost));
-
+            popScore(scoreLabel, add);
             if (add > 0) {
-                if (scoreCheck.isSelected()) {
-                    Label popupLabel = new Label("+" + add);
-                    popupLabel.setStyle("-fx-background-color:black;"
-                            + " -fx-text-fill: gold;"
-                            + " -fx-font-size: 3em;"
-                            + " -fx-padding: 10px;"
-                            + " -fx-background-radius: 10;");
-                    final Popup scorePopup = new Popup();
-                    scorePopup.setAutoFix(true);
-                    scorePopup.setAutoHide(true);
-                    scorePopup.getContent().add(popupLabel);
-                    LocateTools.locateUp(scoreLabel, scorePopup);
-
-                    Timer stimer = new Timer();
-                    stimer.schedule(new TimerTask() {
-                        @Override
-                        public void run() {
-                            Platform.runLater(new Runnable() {
-                                @Override
-                                public void run() {
-                                    scorePopup.hide();
-                                }
-                            });
-                        }
-                    }, 1000);
-
-                }
-                if (guaiRadio.isSelected()) {
-                    SoundTools.GuaiAO();
-                } else if (benRadio.isSelected()) {
-                    SoundTools.BenWu();
-                } else if (guaiBenRadio.isSelected()) {
-                    if (size == 3) {
-                        SoundTools.BenWu();
-                    } else {
-                        SoundTools.GuaiAO();
-                    }
-                } else if (customizedSoundRadio.isSelected() && soundFile != null && soundFile.exists()) {
-                    SoundTools.mp3(soundFile);
-                }
+                playSound(size == 3);
             }
         } catch (Exception e) {
 
@@ -1601,9 +1391,11 @@ public class GameEliminationController extends BaseController {
                 }
             }
             ImageItem item = getImageItem(imagei, imagej);
-            setImageNode(seti1, setj1, item);
-            setImageNode(seti2, setj2, item);
-            findAdjacentAndEliminate();
+            if (item != null
+                    && setImageNode(seti1, setj1, item)
+                    && setImageNode(seti2, setj2, item)) {
+                findAdjacentAndEliminate();
+            }
 
         } catch (Exception e) {
             MyBoxLog.debug(e);
@@ -1639,6 +1431,17 @@ public class GameEliminationController extends BaseController {
         }
     }
 
+    protected void chessIsDamaged() {
+        try {
+            autoPlaying = false;
+            chessBoard.clear();
+            chessboardPane.getChildren().clear();
+            loadChesses(true);
+        } catch (Exception e) {
+//            MyBoxLog.error(e);
+        }
+    }
+
     @Override
     public boolean inputFilter(String input, boolean omit) {
         if (input != null) {
@@ -1646,8 +1449,8 @@ public class GameEliminationController extends BaseController {
                 case "H":
                     helpMeAction();
                     return true;
-                case "N":
-                    createAction();
+                case "R":
+                    recoverAction();
                     return true;
                 case "P":
                     setAutoplay();
@@ -1742,24 +1545,35 @@ public class GameEliminationController extends BaseController {
         }
     }
 
-    protected void setRandomImage(int i, int j) {
+    protected boolean setRandomImage(int i, int j) {
         try {
             ImageItem item = imagesListview.getItems().get(random.nextInt(boardSize));
-            setImageNode(i, j, item);
+            return setImageNode(i, j, item);
         } catch (Exception e) {
-            MyBoxLog.debug(e);
+//            MyBoxLog.debug(e);
+            return false;
         }
     }
 
-    protected void setImageNode(int i, int j, ImageItem item) {
+    protected boolean setImageNode(int i, int j, ImageItem item) {
         try {
+            if (item == null) {
+                chessIsDamaged();
+                return false;
+            }
             Node node = item.makeNode(chessWidth, false);
+            if (node == null) {
+                chessIsDamaged();
+                return false;
+            }
             VBox vbox = getBox(i, j);
             vbox.getChildren().clear();
             vbox.getChildren().add(node);
             vbox.setStyle(currentStyle);
+            return true;
         } catch (Exception e) {
             MyBoxLog.debug(e);
+            return false;
         }
     }
 

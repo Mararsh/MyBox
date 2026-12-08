@@ -9,7 +9,6 @@ import javafx.scene.control.TreeTableColumn;
 import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.CheckBoxTreeTableCell;
 import javafx.util.Callback;
-import mara.mybox.dev.MyBoxLog;
 
 /**
  * @Author Mara
@@ -35,7 +34,6 @@ public class TreeTableSelectionCell<S, T> extends CheckBoxTreeTableCell<S, T> {
         setSelectedStateCallback(new Callback<Integer, ObservableValue<Boolean>>() {
             @Override
             public synchronized ObservableValue<Boolean> call(Integer index) {
-                MyBoxLog.console(index);
                 if (index < 0) {
                     return null;
                 }
@@ -49,7 +47,7 @@ public class TreeTableSelectionCell<S, T> extends CheckBoxTreeTableCell<S, T> {
         selectedProperty().addListener(new ChangeListener<Boolean>() {
             @Override
             public void changed(ObservableValue v, Boolean ov, Boolean nv) {
-                MyBoxLog.console(nv + "  " + getTableRow().getIndex());
+//                MyBoxLog.console(nv + "  " + getTableRow().getIndex());
             }
         });
 

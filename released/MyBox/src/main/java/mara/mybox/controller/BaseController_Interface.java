@@ -514,8 +514,14 @@ public abstract class BaseController_Interface extends BaseController_Files {
                 @Override
                 public void run() {
                     Platform.runLater(() -> {
-                        getMyWindow().requestFocus();
-                        getMyStage().setIconified(false);
+                        if (getMyWindow() == null) {
+                            return;
+                        }
+                        myWindow.requestFocus();
+                        if (getMyStage() == null) {
+                            return;
+                        }
+                        myStage.setIconified(false);
                         myStage.toFront();
                     });
                     Platform.requestNextPulse();
@@ -586,13 +592,16 @@ public abstract class BaseController_Interface extends BaseController_Files {
                 if (tipsLabel != null) {
                     NodeStyleTools.setTooltip(tipsLabel, new Tooltip(message(TipsLabelKey)));
                 }
-
                 if (tipsView != null) {
-                    NodeStyleTools.setTooltip(tipsView, new Tooltip(message(TipsLabelKey)));
+                    NodeStyleTools.setTooltip(tipsView, new Tooltip(
+                            message("ClickTipsIconToPop") + "\n---------\n"
+                            + message(TipsLabelKey)));
                 }
 
                 if (rightTipsView != null) {
-                    NodeStyleTools.setTooltip(rightTipsView, new Tooltip(message(TipsLabelKey)));
+                    NodeStyleTools.setTooltip(rightTipsView, new Tooltip(
+                            message("ClickTipsIconToPop") + "\n---------\n"
+                            + message(TipsLabelKey)));
                 }
             }
 
@@ -969,7 +978,7 @@ public abstract class BaseController_Interface extends BaseController_Files {
                     }
                 });
             }
-            if (!checkRightPaneHide()) {
+            if (!checkPanesHide()) {
                 setSplitDividerPositions();
                 refreshStyle(splitPane);
             }
@@ -1022,16 +1031,20 @@ public abstract class BaseController_Interface extends BaseController_Files {
         }
     }
 
-    public boolean checkRightPaneHide() {
+    public boolean checkPanesHide() {
         try {
-            if (isSettingValues || splitPane == null || rightPane == null
-                    || (rightPaneControl != null && !rightPaneControl.isVisible())
-                    || !splitPane.getItems().contains(rightPane)
-                    || splitPane.getItems().size() == 1) {
+            if (isSettingValues || splitPane == null || splitPane.getItems().size() == 1) {
                 return false;
             }
-            if (!UserConfig.getBoolean(interfaceName + "ShowRightControl", true)) {
+            if (rightPane != null && splitPane.getItems().contains(rightPane)
+                    && (rightPaneControl == null || rightPaneControl.isVisible())
+                    && !UserConfig.getBoolean(interfaceName + "ShowRightControl", true)) {
                 hideRightPane();
+            }
+            if (leftPane != null && splitPane.getItems().contains(leftPane)
+                    && leftPane != null && (leftPaneControl == null || leftPaneControl.isVisible())
+                    && !UserConfig.getBoolean(interfaceName + "ShowLeftControl", true)) {
+                hideLeftPane();
             }
             setSplitDividerPositions();
             refreshStyle(splitPane);

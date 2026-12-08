@@ -746,9 +746,9 @@ public class ImageAnalyseController extends BaseController {
                             s.append("<h3  class=\"center\">").append(sourceFile).append("</h3>\n");
                         }
                         BufferedImage bufferedImage = SwingFXUtils.fromFXImage(image, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "image.jpg");
-                        String imageName = subPath + "/image.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\"></div>\n");
+                        String imageName = path + File.separator + "image.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\"></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
@@ -757,9 +757,9 @@ public class ImageAnalyseController extends BaseController {
                         s.append("<h2  class=\"center\">").append(message("Summary")).append("</h2>\n");
                         s.append(colorsViewHml);
                         bufferedImage = SwingFXUtils.fromFXImage(colorsBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "colorsBarchartImage.jpg");
-                        imageName = subPath + "/colorsBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"width:85%;\" ></div>\n");
+                        imageName = path + File.separator + "colorsBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"width:85%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
@@ -767,81 +767,88 @@ public class ImageAnalyseController extends BaseController {
                         s.append("\n<h2  class=\"center\">").append(message("DominantColors")).append("</h2>\n");
                         s.append(dominantViewHml);
                         bufferedImage = SwingFXUtils.fromFXImage(dominantPieSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "dominantPieImage.jpg");
-                        imageName = subPath + "/dominantPieImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"width:85%;\" ></div>\n");
+                        imageName = path + File.separator + "dominantPieImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"width:85%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(greyHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(greyBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "greyBarchartImage.jpg");
-                        imageName = subPath + "/greyBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "greyBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(redHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(redBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "redBarchartImage.jpg");
-                        imageName = subPath + "/redBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "redBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(greenHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(greenBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "greenBarchartImage.jpg");
-                        imageName = subPath + "/greenBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "greenBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(blueHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(blueBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "blueBarchartImage.jpg");
-                        imageName = subPath + "/blueBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "blueBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(hueHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(hueBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "hueBarchartImage.jpg");
-                        imageName = subPath + "/hueBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "hueBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(saturationHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(saturationBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "saturationBarchartImage.jpg");
-                        imageName = subPath + "/saturationBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "saturationBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(brightnessHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(brightnessBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "brightnessBarchartImage.jpg");
-                        imageName = subPath + "/brightnessBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "brightnessBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }
 
                         s.append(alphaHtml);
                         bufferedImage = SwingFXUtils.fromFXImage(alphaBarchartSnap, null);
-                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", path + File.separator + "alphaBarchartImage.jpg");
-                        imageName = subPath + "/alphaBarchartImage.jpg";
-                        s.append("<div align=\"center\"><img src=\"").append(imageName).append("\"  style=\"max-width:95%;\" ></div>\n");
+                        imageName = path + File.separator + "alphaBarchartImage.jpg";
+                        ImageFileWriters.writeImageFile(this, bufferedImage, "jpg", imageName);
+
+                        s.append("<div align=\"center\"><img src=\"").append(new File(imageName).toURI().toString()).append("\"  style=\"max-width:95%;\" ></div>\n");
                         if (task == null || isCancelled()) {
                             return false;
                         }

@@ -288,7 +288,7 @@ public abstract class BaseImageController_Image extends BaseImageController_Mous
 
             fitView();
 
-            drawMaskRulers();
+            drawMaskRulersGrids();
             if (xyText != null) {
                 xyText.setText("");
             }
@@ -319,7 +319,7 @@ public abstract class BaseImageController_Image extends BaseImageController_Mous
             return;
         }
         StyleTools.setIconTooltips(loadButton, "iconImageSystem.png",
-                message("BatchPreviewComments")
+                message("LoadContentInSystemClipboard")
                 + (imageView != null && imageView.getImage() != null ? "" : ("    Ctrl+V " + message("Or") + " Alt+V")));
     }
 
@@ -330,7 +330,6 @@ public abstract class BaseImageController_Image extends BaseImageController_Mous
     public void updateImage(Image newImage) {
         try {
             imageView.setImage(newImage);
-            refinePane();
             setImageChanged(true);
             notifyLoad();
         } catch (Exception e) {

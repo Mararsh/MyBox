@@ -74,7 +74,7 @@ public class FxFileTools {
             file.deleteOnExit();
             return file;
         } catch (Exception e) {
-            //            MyBoxLog.error(e.toString());
+            MyBoxLog.error(e.toString());
             return null;
         }
     }

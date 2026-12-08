@@ -85,4 +85,8 @@ public class AppPaths {
         return getPath("managed" + File.separator + "matrix");
     }
 
+    public static String getManagedPath() {
+        return getPath("managed");
+    }
+
 }

@@ -87,13 +87,28 @@ public class MediaToolsMenu {
             controller.openScene(Fxmls.GameMineFxml);
         });
 
+        MenuItem GameTetris = new MenuItem(Languages.message("GameTetris"));
+        GameTetris.setOnAction((ActionEvent event) -> {
+            controller.openScene(Fxmls.GameTetrisFxml);
+        });
+
+        MenuItem GameSnake = new MenuItem(Languages.message("GameSnake"));
+        GameSnake.setOnAction((ActionEvent event) -> {
+            controller.openScene(Fxmls.GameSnakeFxml);
+        });
+
+        MenuItem GameHuaRongDao = new MenuItem(Languages.message("GameHuaRongDao"));
+        GameHuaRongDao.setOnAction((ActionEvent event) -> {
+            controller.openScene(Fxmls.GameHuaRongDaoFxml);
+        });
+
         List<MenuItem> items = new ArrayList<>();
         items.addAll(Arrays.asList(mediaPlayer, mediaLists, new SeparatorMenuItem(),
                 screenRecorder,
                 FFmpegConversionMenu, FFmpegMergeMenu,
                 FFprobe, FFmpegInformation, new SeparatorMenuItem(),
                 //                alarmClock, new SeparatorMenuItem(),
-                GameElimniation, GameMine));
+                GameElimniation, GameMine, GameTetris, GameSnake, GameHuaRongDao));
 
         return items;
     }
